@@ -677,6 +677,12 @@ section[id]{scroll-margin-top:64px}
 .player-card .plink:hover{color:var(--ink)}
 .players-more{display:flex;justify-content:center;margin-top:12px}
 .fr-box{max-width:460px;max-height:90vh;overflow:auto}
+.fr-info{margin:4px 0 12px;padding:12px 14px;border:1px solid rgba(198,241,53,.35);background:rgba(198,241,53,.06);border-radius:10px;text-align:left;font-size:13px;line-height:1.45;color:var(--ink)}
+.fr-info strong{display:block;margin-bottom:6px;font-size:13.5px}
+.fr-info ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.fr-info li{position:relative;padding-left:20px;color:var(--ink-dim)}
+.fr-info li::before{content:"✓";position:absolute;left:0;color:var(--lime,#C6F135);font-weight:700}
+.fr-info p{margin:8px 0 0;font-size:12px;color:var(--ink-dim)}
 .fr-field{display:grid;gap:4px;margin:10px 0;text-align:left;font-size:12.5px;color:var(--ink-dim)}
 .fr-field input[type=text],.fr-field input[type=tel]{background:rgba(255,255,255,.06);border:1px solid var(--line-strong);border-radius:8px;color:var(--ink);padding:11px 12px;font:inherit;font-size:14px;width:100%}
 .fr-consent{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--ink-dim);margin:8px 0 12px;text-align:left}
@@ -1138,6 +1144,16 @@ section[id]{scroll-margin-top:64px}
   <div class="modal-box fr-box" role="dialog" aria-modal="true" aria-labelledby="frTitle" tabindex="-1">
     <button type="button" class="modal-close" id="frClose" aria-label="Cerrar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
     <h3 class="modal-title" id="frTitle" data-pt="frTitle"></h3>
+    <div class="fr-info" id="frInfo">
+      <strong data-pt="frBenT"></strong>
+      <ul>
+        <li data-pt="frBen1"></li>
+        <li data-pt="frBen2"></li>
+        <li data-pt="frBen3"></li>
+        <li data-pt="frBen4"></li>
+      </ul>
+      <p data-pt="frBenNo"></p>
+    </div>
     <div id="frLogin">
       <p class="modal-body" data-pt="frLoginTxt"></p>
       <button type="button" class="btn btn-primary btn-block" id="frGoogle" style="margin-top:14px" data-pt="frGoogle"></button>
@@ -1363,7 +1379,13 @@ var PT_DICT={
   clubPriceTxt:'Digitalizamos la escalerilla de tu club: ranking, resultados y estadísticas para tus jugadores. Pagas solo por los jugadores que participan.',
   ctaClub:'Quiero digitalizar mi club',clubMsg:'Hola, quiero información para digitalizar la escalerilla de mi club en ChileTenis PRO.',
   frTitle:'Perfil de amistosos',
-  frLoginTxt:'Entra con tu cuenta de Google para crear tu perfil. Es para jugadores sin club ni escalerilla que quieren coordinar partidos amistosos (sin ranking ni estadísticas).',
+  frBenT:'Con tu perfil de amistosos puedes:',
+  frBen1:'Aparecer en la Arena de jugadores con tu nivel y disponibilidad.',
+  frBen2:'Desafiar a otros jugadores y coordinar el partido por chat privado.',
+  frBen3:'Recibir desafíos y responderlos desde “Mis desafíos”.',
+  frBen4:'Mostrar tus títulos y tu RUN en tu ficha.',
+  frBenNo:'Solo partidos amistosos: sin ranking ni estadísticas de escalerilla. Membresía de $5.000 al mes; se activa cuando confirmamos tu pago.',
+  frLoginTxt:'Entra con tu cuenta de Google para crear tu perfil. Es para jugadores sin club ni escalerilla.',
   frGoogle:'Continuar con Google',
   frFormTxt:'Completa tus datos para crear tu perfil. Tu teléfono no se muestra públicamente.',
   frName:'Nombre completo',frPhone:'WhatsApp (con código de país, ej: 56912345678)',frComuna:'Comuna (opcional)',
@@ -1405,7 +1427,13 @@ var PT_DICT={
   clubPriceTxt:'We digitize your club\'s ladder: rankings, results and stats for your players. You only pay for the players who take part.',
   ctaClub:'I want to digitize my club',clubMsg:'Hi, I would like information about digitizing my club\'s ladder with ChileTenis PRO.',
   frTitle:'Friendlies profile',
-  frLoginTxt:'Sign in with Google to create your profile. It is for players with no club or ladder who want to arrange friendly matches (no ranking or stats).',
+  frBenT:'With your friendlies profile you can:',
+  frBen1:'Show up in the Players Arena with your level and availability.',
+  frBen2:'Challenge other players and arrange the match in a private chat.',
+  frBen3:'Receive challenges and reply from “My challenges”.',
+  frBen4:'Show your titles and your RUN on your profile.',
+  frBenNo:'Friendly matches only: no ladder ranking or stats. CLP 5,000 per month; it is activated once we confirm your payment.',
+  frLoginTxt:'Sign in with Google to create your profile. It is for players with no club or ladder.',
   frGoogle:'Continue with Google',
   frFormTxt:'Fill in your details to create your profile. Your phone number is not shown publicly.',
   frName:'Full name',frPhone:'WhatsApp (with country code, e.g. 56912345678)',frComuna:'City or area (optional)',
@@ -1500,7 +1528,7 @@ async function fetchClubes(){
   var ov=document.getElementById('friendlyOverlay');if(!ov)return;
   var box=ov.querySelector('.modal-box');
   var $=function(id){return document.getElementById(id);};
-  function mostrar(estado){$('frLogin').hidden=estado!=='login';$('frForm').hidden=estado!=='form';$('frDone').hidden=estado!=='done';}
+  function mostrar(estado){$('frInfo').hidden=estado==='done';$('frLogin').hidden=estado!=='login';$('frForm').hidden=estado!=='form';$('frDone').hidden=estado!=='done';}
   function abrir(){ov.setAttribute('data-open','true');document.body.style.overflow='hidden';box.focus();iniciar();}
   function cerrar(){ov.setAttribute('data-open','false');document.body.style.overflow='';}
   function wa(n){var a=$('frWhats');a.href='https://wa.me/56974723654?text='+encodeURIComponent(PT('frWhatsMsg')+(n||''));}
