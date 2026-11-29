@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="lib/supabase.min.js/supabase.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{
   --bg:#070C18;--bg-1:#0D1527;--bg-2:#131E36;
@@ -142,6 +144,27 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .runform input{height:42px;width:140px;border:1px solid var(--line-strong);background:rgba(13,21,39,.85);color:var(--ink);border-radius:10px;padding:0 12px;font:600 15px var(--body)}
 .runmsg{font-size:12px;color:var(--ink-dim);margin-top:6px;min-height:16px}
 .runmsg.err{color:#ff8a8a}.runmsg.ok{color:var(--lime)}
+.bdg{display:inline-block;min-width:18px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--lime);color:#0B1220;font:700 11px var(--mono);text-align:center}
+.bdg:empty{display:none}
+.inb{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.dc{padding:12px 14px;border:1px solid var(--line-strong);background:rgba(255,255,255,.035);border-radius:12px}
+.dc.pend{border-color:rgba(198,241,53,.55);background:rgba(198,241,53,.06)}
+.dc .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc .who{font-family:var(--display);font-weight:700;font-size:15px;background:none;border:0;color:var(--ink);padding:0;text-align:left}
+.dc .who:hover{color:var(--lime)}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--line-strong);color:var(--ink-dim);margin-left:auto}
+.pill.ok{color:var(--lime);border-color:rgba(198,241,53,.5)}.pill.no{color:#ff8a8a;border-color:rgba(255,138,138,.4)}
+.dc .m{margin:6px 0 0;font-size:13px;color:var(--ink-dim);line-height:1.45}
+.dc .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dc .dir{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.chat{margin-top:10px;border:1px solid var(--line);background:rgba(7,12,24,.6);border-radius:10px;padding:10px}
+.chat .ms{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.chat .mg{max-width:82%;padding:7px 10px;border-radius:10px;font-size:13px;line-height:1.35;background:rgba(255,255,255,.07)}
+.chat .mg.mio{align-self:flex-end;background:var(--lime);color:#0B1220}
+.chat .mg i{display:block;font:600 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7;font-style:normal;margin-bottom:2px}
+.chat .row2{display:flex;gap:8px}
+.chat input{flex:1;height:40px;border:1px solid var(--line-strong);background:rgba(13,21,39,.85);color:var(--ink);border-radius:10px;padding:0 12px;font:500 14px var(--body)}
+.chat .off{font-size:12.5px;color:var(--ink-faint)}
 .pchal{display:flex;align-items:stretch;gap:14px;margin:16px 0 4px;flex-wrap:wrap}
 .disp{display:flex;align-items:center;gap:10px;padding:0 4px;min-height:58px}
 .disp .dot{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);flex:none}
@@ -183,7 +206,8 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
     <a class="brand" href="portal.html"><i></i>ChileTenis <b>PRO</b></a>
     <div class="tright">
       <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
-      <a class="btn btn-lime btn-sm" href="portal.html?amistoso=1" data-i="createMine">Crear mi perfil</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="myCh" hidden><span data-i="myCh">Mis desafíos</span><span class="bdg" id="myChN"></span></button>
+      <a class="btn btn-lime btn-sm" href="portal.html?amistoso=1" data-i="createMine" id="createMine">Crear mi perfil</a>
     </div>
   </div>
 </header>
@@ -221,6 +245,8 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
   <a class="btn btn-lime" href="portal.html?amistoso=1" data-i="ctaB">Crear mi perfil de amistosos</a>
 </section>
 <footer data-i="foot">ChileTenis PRO · Escalerillas y torneos de tenis</footer>
+
+<div class="ov" id="ov2" role="dialog" aria-modal="true" aria-label="Mis desafíos"><div class="dossier" id="inbox"></div></div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dName">
   <div class="dossier" id="dossier"></div>
@@ -260,6 +286,11 @@ es:{
  runMine:'Tu RUN (puedes cambiarlo cuando quieras)',runPh:'Ej: 120',runSave:'Guardar',runClear:'Quitar',
  runSaved:'RUN guardado.',runCleared:'RUN eliminado.',runBad:'Ingresa un número entre 1 y 99999.',runErr:'No se pudo guardar. Intenta de nuevo.',
  isMe:'¿Eres este jugador? Inicia sesión para completar tu RUN',login:'Soy yo: iniciar sesión',
+ myCh:'Mis desafíos',inbT:'// Mis desafíos',inbEmpty:'Aún no tienes desafíos. Entra a la ficha de un jugador disponible y toca Desafiar.',
+ inRecv:'Te desafió',inSent:'Tú desafiaste',stP:'Pendiente',stA:'Aceptado',stR:'Rechazado',stC:'Cancelado',stE:'Expirado',stX:'Finalizado',
+ accept:'Aceptar',reject:'Rechazar',cancelCh:'Cancelar desafío',openChat:'Abrir chat',closeChat:'Cerrar chat',waiting:'Esperando respuesta (vence a las 4 h).',
+ chatPh:'Escribe un mensaje…',chatSend:'Enviar',chatNone:'Aún no hay mensajes. Escribe el primero.',chatOff:'El chat no está disponible por ahora.',chatLoad:'Cargando…',
+ respErr:'No se pudo guardar la respuesta. Intenta de nuevo.',inbClose:'Cerrar',
  backList:'Volver a la lista',dispOn:'Disponible',dispOff:'No disponible',chalT:'Desafiar',chalS:'Partido amistoso',
  chalLogin:'Inicia sesión y vincula tu perfil para poder desafiar',chalNoProfile:'Necesitas un perfil de jugador para desafiar',chalLoginBtn:'Iniciar sesión',chalCreate:'Crear mi perfil de amistosos',
  payT:'Desafiar es parte de la membresía',payP:'Para retar a otros jugadores y jugar partidos amistosos necesitas una membresía activa. Con tu perfil gratuito puedes ver a los demás jugadores.',
@@ -290,6 +321,11 @@ en:{
  runMine:'Your RUN (you can change it any time)',runPh:'E.g. 120',runSave:'Save',runClear:'Remove',
  runSaved:'RUN saved.',runCleared:'RUN removed.',runBad:'Enter a number between 1 and 99999.',runErr:'Could not save. Please try again.',
  isMe:'Is this you? Sign in to fill in your RUN',login:'It’s me: sign in',
+ myCh:'My challenges',inbT:'// My challenges',inbEmpty:'No challenges yet. Open an available player’s profile and tap Challenge.',
+ inRecv:'Challenged you',inSent:'You challenged',stP:'Pending',stA:'Accepted',stR:'Declined',stC:'Cancelled',stE:'Expired',stX:'Finished',
+ accept:'Accept',reject:'Decline',cancelCh:'Cancel challenge',openChat:'Open chat',closeChat:'Close chat',waiting:'Waiting for a reply (expires after 4 h).',
+ chatPh:'Write a message…',chatSend:'Send',chatNone:'No messages yet. Write the first one.',chatOff:'Chat is not available right now.',chatLoad:'Loading…',
+ respErr:'Could not save your reply. Please try again.',inbClose:'Close',
  backList:'Back to the list',dispOn:'Available',dispOff:'Unavailable',chalT:'Challenge',chalS:'Friendly match',
  chalLogin:'Sign in and link your profile to challenge players',chalNoProfile:'You need a player profile to challenge others',chalLoginBtn:'Sign in',chalCreate:'Create my friendlies profile',
  payT:'Challenging is part of the membership',payP:'To challenge other players and play friendly matches you need an active membership. With a free profile you can browse other players.',
@@ -366,6 +402,7 @@ async function cargar(){
   armarFiltros();
   pintar();
   await sesion();
+  if(MYID){document.getElementById('myCh').hidden=false;document.getElementById('createMine').hidden=true;cargarMisDesafios();}
   var id=new URLSearchParams(location.search).get('id')||(location.hash.indexOf('#j-')===0?location.hash.slice(3):'');
   if(id)abrir(id);
 }
@@ -546,6 +583,110 @@ async function enviarDesafio(j){
   if(ok){var c=document.getElementById('chalBtn');if(c&&c.parentNode){var d=document.createElement('div');d.className='dfmsg ok';d.style.margin='6px 0 0';d.textContent=txt;c.parentNode.parentNode.insertBefore(d,c.parentNode.nextSibling);}}
   else if(out){out.className='dfmsg '+cls;out.textContent=txt;}
 }
+/* ---------------- Mis desafios + chat ---------------- */
+var firebaseConfig={apiKey:"AIzaSyA237FUvmXmEXDuhs7Mz2cO1TV6kmEsqo0",authDomain:"chat-app-accc3.firebaseapp.com",projectId:"chat-app-accc3",storageBucket:"chat-app-accc3.firebasestorage.app",messagingSenderId:"240530471180",appId:"1:240530471180:web:58db290f9ce9b430f6b129"};
+var chatDb=null;
+try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);chatDb=firebase.firestore();}}catch(e){console.warn('chat',e);}
+var INB={list:[],names:{},chat:null,unsub:null,msgs:[],timer:null};
+var PEND_H=4,VIG_D=14;
+function nombreDe(id){var j=ALL.filter(function(x){return String(x.id)===String(id);})[0];return j?j.nombre:(INB.names[id]||'—');}
+function estadoDe(d){
+  var age=Date.now()-new Date(d.created_at).getTime();
+  if(d.estado==='Pendiente'&&age>=PEND_H*3600000)return 'Expirado';
+  if(d.estado==='Aceptado'&&age>=VIG_D*86400000)return 'Finalizado';
+  return d.estado;
+}
+async function cargarMisDesafios(){
+  if(!sb||!MYID)return;
+  try{
+    var r=await sb.from('desafios').select('id,de_id,para_id,mensaje,estado,created_at').or('de_id.eq.'+MYID+',para_id.eq.'+MYID).order('created_at',{ascending:false}).limit(60);
+    if(r.error)throw r.error;
+    INB.list=r.data||[];
+    var falt={};INB.list.forEach(function(d){[d.de_id,d.para_id].forEach(function(i){if(!ALL.some(function(x){return String(x.id)===String(i);}))falt[i]=1;});});
+    var ids=Object.keys(falt);
+    if(ids.length){var n=await sb.from('jugadores').select('id,nombre').in('id',ids);(n.data||[]).forEach(function(x){INB.names[x.id]=x.nombre;});}
+  }catch(e){console.warn('desafios',e);}
+  var pend=INB.list.filter(function(d){return d.para_id===MYID&&estadoDe(d)==='Pendiente';}).length;
+  document.getElementById('myChN').textContent=pend?String(pend):'';
+}
+function pillEstado(e){var m={Pendiente:['stP',''],Aceptado:['stA','ok'],Rechazado:['stR','no'],Cancelado:['stC','no'],Expirado:['stE','no'],Finalizado:['stX','']};var x=m[e]||['stP',''];return '<span class="pill '+x[1]+'">'+esc(t(x[0]))+'</span>';}
+function pintarBandeja(){
+  var box=document.getElementById('inbox');
+  var rows=INB.list.map(function(d){return {d:d,e:estadoDe(d)};}).filter(function(x){return x.e!=='Cancelado'||true;});
+  var prio={Pendiente:0,Aceptado:1};
+  rows.sort(function(a,b){var pa=(a.e==='Pendiente'&&a.d.para_id===MYID)?0:(a.e==='Aceptado'?1:(a.e==='Pendiente'?2:3));var pb=(b.e==='Pendiente'&&b.d.para_id===MYID)?0:(b.e==='Aceptado'?1:(b.e==='Pendiente'?2:3));return pa-pb||new Date(b.d.created_at)-new Date(a.d.created_at);});
+  var h='<button class="x" type="button" id="inbX" aria-label="Cerrar">✕</button><div class="dtag">'+esc(t('inbT'))+'</div>';
+  if(!rows.length)h+='<p class="note" style="font-size:13.5px">'+esc(t('inbEmpty'))+'</p>';
+  else h+='<div class="inb">'+rows.map(function(x){
+    var d=x.d,recv=d.para_id===MYID,rival=recv?d.de_id:d.para_id,e=x.e;
+    var acts='';
+    if(e==='Pendiente'&&recv)acts='<button type="button" class="btn btn-lime btn-sm" data-act="Aceptado" data-id="'+esc(d.id)+'">'+esc(t('accept'))+'</button><button type="button" class="btn btn-ghost btn-sm" data-act="Rechazado" data-id="'+esc(d.id)+'">'+esc(t('reject'))+'</button>';
+    else if(e==='Pendiente')acts='<span class="dir" style="align-self:center">'+esc(t('waiting'))+'</span><button type="button" class="btn btn-ghost btn-sm" data-act="Cancelado" data-id="'+esc(d.id)+'">'+esc(t('cancelCh'))+'</button>';
+    else if(e==='Aceptado')acts='<button type="button" class="btn btn-lime btn-sm" data-chat="'+esc(d.id)+'">'+esc(t(INB.chat===d.id?'closeChat':'openChat'))+'</button><button type="button" class="btn btn-ghost btn-sm" data-act="Cancelado" data-id="'+esc(d.id)+'">'+esc(t('cancelCh'))+'</button>';
+    return '<div class="dc'+(e==='Pendiente'&&recv?' pend':'')+'"><div class="h"><div><div class="dir">'+esc(t(recv?'inRecv':'inSent'))+'</div><button type="button" class="who" data-who="'+esc(rival)+'">'+esc(nombreDe(rival))+'</button></div>'+pillEstado(e)+'</div>'
+      +(d.mensaje?'<p class="m">“'+esc(d.mensaje)+'”</p>':'')
+      +(acts?'<div class="a">'+acts+'</div>':'')
+      +(INB.chat===d.id?'<div class="chat" id="chatBox"></div>':'')+'</div>';
+  }).join('')+'</div>';
+  box.innerHTML=h;
+  document.getElementById('inbX').onclick=cerrarBandeja;
+  if(INB.chat)pintarChat();
+}
+async function abrirBandeja(){
+  document.getElementById('ov2').classList.add('open');document.body.style.overflow='hidden';
+  document.getElementById('inbox').innerHTML='<div class="dtag">'+esc(t('chatLoad'))+'</div>';
+  await cargarMisDesafios();pintarBandeja();
+  clearInterval(INB.timer);INB.timer=setInterval(async function(){if(!INB.chat||!document.activeElement||document.activeElement.tagName!=='INPUT'){await cargarMisDesafios();pintarBandeja();}},20000);
+}
+function cerrarBandeja(){
+  document.getElementById('ov2').classList.remove('open');document.body.style.overflow='';
+  clearInterval(INB.timer);if(INB.unsub){INB.unsub();INB.unsub=null;}INB.chat=null;INB.msgs=[];
+}
+async function responder(id,estado){
+  try{
+    var r=await sb.from('desafios').update({estado:estado}).eq('id',id).select().maybeSingle();
+    if(r.error){alert(r.error.code==='P0001'?(r.error.message||t('respErr')):t('respErr'));return;}
+  }catch(e){console.warn(e);alert(t('respErr'));return;}
+  if(estado==='Aceptado')INB.chat=id;
+  await cargarMisDesafios();pintarBandeja();
+  if(estado==='Aceptado')abrirChat(id,true);
+}
+function abrirChat(id,forzar){
+  if(INB.unsub){INB.unsub();INB.unsub=null;}
+  if(!forzar&&INB.chat===id){INB.chat=null;INB.msgs=[];pintarBandeja();return;}
+  INB.chat=id;INB.msgs=[];pintarBandeja();
+  if(!chatDb)return;
+  INB.unsub=chatDb.collection('chats').where('chatId','==',id).onSnapshot(function(snap){
+    var m=[];snap.forEach(function(doc){m.push(doc.data());});
+    m.sort(function(a,b){return ((a.ts&&a.ts.toMillis)?a.ts.toMillis():Date.now())-((b.ts&&b.ts.toMillis)?b.ts.toMillis():Date.now());});
+    INB.msgs=m;pintarChat(true);
+  },function(err){console.warn('chat',err);var c=document.getElementById('chatBox');if(c)c.innerHTML='<div class="off">'+esc(t('chatOff'))+'</div>';});
+}
+function pintarChat(soloMsgs){
+  var c=document.getElementById('chatBox');if(!c)return;
+  if(!chatDb){c.innerHTML='<div class="off">'+esc(t('chatOff'))+'</div>';return;}
+  var ms=INB.msgs.map(function(m){return '<div class="mg'+(m.de===MYNAME?' mio':'')+'"><i>'+esc(m.de)+'</i>'+esc(m.texto)+'</div>';}).join('')||'<div class="off">'+esc(t('chatNone'))+'</div>';
+  var box=c.querySelector('.ms');
+  if(soloMsgs&&box){box.innerHTML=ms;box.scrollTop=box.scrollHeight;return;}
+  c.innerHTML='<div class="ms">'+ms+'</div><div class="row2"><input type="text" id="chIn" maxlength="500" placeholder="'+esc(t('chatPh'))+'"><button type="button" class="btn btn-lime btn-sm" id="chSend">'+esc(t('chatSend'))+'</button></div>';
+  var ms2=c.querySelector('.ms');if(ms2)ms2.scrollTop=ms2.scrollHeight;
+  document.getElementById('chSend').onclick=enviarChat;
+  document.getElementById('chIn').onkeydown=function(e){if(e.key==='Enter')enviarChat();};
+}
+function enviarChat(){
+  var inp=document.getElementById('chIn');if(!inp||!chatDb||!MYNAME||!INB.chat)return;
+  var txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  chatDb.collection('chats').add({chatId:INB.chat,de:MYNAME,texto:txt,ts:firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(function(e){console.warn(e);inp.value=txt;});
+}
+document.getElementById('inbox').addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');if(a){responder(a.getAttribute('data-id'),a.getAttribute('data-act'));return;}
+  var c=e.target.closest('[data-chat]');if(c){abrirChat(c.getAttribute('data-chat'));return;}
+  var w=e.target.closest('[data-who]');if(w){var id=w.getAttribute('data-who');cerrarBandeja();if(ALL.some(function(x){return String(x.id)===String(id);}))abrir(id);}
+});
+document.getElementById('ov2').addEventListener('click',function(e){if(e.target===this)cerrarBandeja();});
+document.getElementById('myCh').addEventListener('click',abrirBandeja);
 async function loginGoogle(id){
   if(!sb)return;
   try{await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+'?lang='+LANG+'&id='+encodeURIComponent(id)}});}catch(e){console.warn(e);}
@@ -553,7 +694,7 @@ async function loginGoogle(id){
 
 /* ---------------- eventos ---------------- */
 document.getElementById('ov').addEventListener('click',function(e){if(e.target===this)cerrar();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){cerrar();cerrarBandeja();}});
 document.getElementById('grid').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)abrir(c.getAttribute('data-id'));});
 function on(id,ev,fn){document.getElementById(id).addEventListener(ev,fn);}
 on('fQ','input',function(){F.q=this.value;shown=24;pintar();});
@@ -566,7 +707,7 @@ document.querySelectorAll('.lang button').forEach(function(b){
   b.addEventListener('click',function(){
     LANG=b.getAttribute('data-lang');
     try{localStorage.setItem('ctp_lang',LANG);}catch(e){}
-    aplicarTextos();armarFiltros();pintar();if(OPEN)abrir(OPEN);
+    aplicarTextos();armarFiltros();pintar();if(OPEN)abrir(OPEN);if(document.getElementById('ov2').classList.contains('open'))pintarBandeja();
   });
 });
 LANG=langInicial();
