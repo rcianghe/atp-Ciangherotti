@@ -256,6 +256,29 @@ section{padding:4rem 1.5rem}
 .hjmn{font-family:'Bebas Neue',sans-serif;font-size:2.1rem;letter-spacing:.5px;color:var(--am);line-height:1.05;cursor:pointer}
 .hjmd{font-size:.72rem;letter-spacing:.4px;color:var(--v);font-weight:600}
 @media(max-width:640px){.hjm{flex-direction:column-reverse;max-width:90%;min-height:0}.hjmFotoWrap{width:100%;height:160px}.hjmContent{text-align:center;align-items:center;padding:1.1rem 1.2rem}.hjmn{font-size:1.7rem}.hjmt{font-size:.58rem;letter-spacing:1.5px}.hjmd{font-size:.66rem}}
+
+/* === Jugador del Momento: efecto 3D / destaque === */
+.hjm{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .3s;will-change:transform;isolation:isolate}
+.hjm.show{animation:hjmIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hjmIn{from{opacity:0;transform:perspective(900px) translateY(40px) rotateX(18deg) scale(.94)}to{opacity:1}}
+.hjm.tilt{transition:transform .08s linear}
+.hjm::before{content:"";position:absolute;inset:0;border-radius:18px;padding:2px;z-index:3;pointer-events:none;background:conic-gradient(from var(--ang,0deg),transparent 0 55%,rgba(212,230,10,.95) 75%,rgba(91,191,42,.9) 88%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hjmSpin 5s linear infinite}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes hjmSpin{to{--ang:360deg}}
+.hjm::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(212,230,10,.18),transparent 65%);opacity:0;transition:opacity .3s}
+.hjm:hover::after,.hjm.tilt::after{opacity:1}
+.hjm:hover{box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 38px rgba(212,230,10,.22)}
+.hjmFotoWrap{transform:translateZ(40px);transform-style:preserve-3d}
+.hjmFoto{animation:hjmFloat 4.5s ease-in-out infinite;transition:transform .2s ease-out;transform:translate3d(calc((var(--mx) - 50%) * -.12),0,60px) scale(1.04)}
+.hjm:hover .hjmFoto{filter:drop-shadow(0 18px 26px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(212,230,10,.35))}
+@keyframes hjmFloat{0%,100%{margin-bottom:0}50%{margin-bottom:8px}}
+.hjmContent{transform:translateZ(25px)}
+.hjmn{text-shadow:0 0 18px rgba(212,230,10,.35)}
+.hjmi{display:inline-block;animation:hjmFire 1.4s ease-in-out infinite}
+@keyframes hjmFire{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.18) rotate(4deg)}}
+.hjmshine{position:absolute;top:0;bottom:0;left:-40%;width:30%;z-index:4;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-18deg);animation:hjmShine 6s ease-in-out infinite}
+@keyframes hjmShine{0%,60%{left:-40%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.hjm,.hjm::before,.hjmFoto,.hjmi,.hjmshine{animation:none!important;transform:none!important}}
 .bp{background:var(--v);color:var(--ng);font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.75rem 1.7rem;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s}
 .bp:hover{background:var(--vl);transform:translateY(-2px)}
 .bo{border:1px solid rgba(245,245,240,.3);color:var(--bl);background:transparent;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:.75rem 1.7rem;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s}
@@ -1376,6 +1399,7 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
         <span class="hjmd" id="hjmDelta"></span>
       </div>
       <div class="hjmFotoWrap"><img class="hjmFoto" id="hjmFoto" alt=""></div>
+      <span class="hjmshine" aria-hidden="true"></span>
     </div>
     <div class="hcta">
       <a href="#ranking" class="bp"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 13a1 1 0 011-1h1a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zM8 9a1 1 0 011-1h1a1 1 0 011 1v8a1 1 0 01-1 1H9a1 1 0 01-1-1V9zM13 5a1 1 0 011-1h1a1 1 0 011 1v12a1 1 0 01-1 1h-1a1 1 0 01-1-1V5z"/></svg>Ver Ranking en Vivo</a>
@@ -2991,6 +3015,36 @@ function construirTickerHero(){
   g1.innerHTML=html;
   g2.innerHTML=html;
 }
+
+
+// Efecto 3D del Jugador del Momento: inclinacion segun el puntero/dedo
+// y brillo que sigue el cursor. Se inicia una sola vez.
+(function(){
+  function init(){
+    var el=document.getElementById('hjm');
+    if(!el||el.dataset.fx)return;
+    el.dataset.fx='1';
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    function mover(e){
+      var r=el.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      el.classList.add('tilt');
+      el.style.setProperty('--ry',((x-.5)*14).toFixed(2)+'deg');
+      el.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');
+      el.style.setProperty('--mx',(x*100).toFixed(1)+'%');
+      el.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    }
+    function salir(){
+      el.classList.remove('tilt');
+      el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg');
+      el.style.setProperty('--mx','50%');el.style.setProperty('--my','50%');
+    }
+    el.addEventListener('pointermove',mover);
+    el.addEventListener('pointerleave',salir);
+    el.addEventListener('pointercancel',salir);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 
 function rJugadorDelMes(){
   var el=document.getElementById('hjm');
