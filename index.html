@@ -188,7 +188,7 @@ section{padding:4rem 1.5rem}
 }
 @media(prefers-reduced-motion:reduce){.hstats-dot{animation:none}}
 /* === Banner ticker "en vivo" del hero: entre la foto de jugadores y la
-   caja de Jugador del Mes. Muestra info dinamica generada por el propio
+   caja de Jugador del Momento. Muestra info dinamica generada por el propio
    club (ultimo resultado, proximo partido, lider del ranking, resumen de
    partidos) en un carrusel horizontal continuo y lento, para que se
    alcance a leer con calma. Se arma con dos copias identicas del
@@ -1024,7 +1024,7 @@ footer{background:var(--ng);border-top:2px solid var(--v);padding:1.8rem 1.5rem;
   .hcta{margin-top:1rem}
 }
 /* Fase 8 — mismo ajuste que en escritorio: empujar el ticker hacia
-   abajo para que el "Jugador del Mes" quede fuera de la pantalla
+   abajo para que el "Jugador del Momento" quede fuera de la pantalla
    inicial (hay que hacer scroll para verlo). La formula reusa el
    mismo tope que ya tiene la foto (min(230px,30vh)) para no
    sobre-empujar en telefonos altos, igual que en escritorio.
@@ -1164,7 +1164,7 @@ footer{background:var(--ng);border-top:2px solid var(--v);padding:1.8rem 1.5rem;
   .hstCard:hover{transform:translateY(-4px);z-index:5}
 
   /* Fase 6 — fix: el ticker tenia poco espacio antes, asi que el
-     "Jugador del Mes" (que va justo debajo) asomaba en la pantalla
+     "Jugador del Momento" (que va justo debajo) asomaba en la pantalla
      inicial. Se empuja el ticker hacia abajo con un margen en vh para
      que quede pegado al piso del hero y el jugador del mes quede
      debajo del pliegue (hay que scrollear para verlo). */
@@ -1371,7 +1371,7 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
     </div>
     <div class="hjm" id="hjm" onclick="showProfile(document.getElementById('hjm').dataset.nombre,true)">
       <div class="hjmContent">
-        <span class="hjmtop"><span class="hjmi">🔥</span><span class="hjmt">Jugador del Mes</span></span>
+        <span class="hjmtop"><span class="hjmi">🔥</span><span class="hjmt">Jugador del Momento</span></span>
         <span class="hjmn" id="hjmNombre"></span>
         <span class="hjmd" id="hjmDelta"></span>
       </div>
@@ -1879,6 +1879,8 @@ function logout(){
 // Los administradores quedan exentos. Es un bloqueo VISUAL del sitio:
 // no reemplaza permisos de la base de datos.
 var MENSUALIDAD_TXT='$10.000';
+var LINK_PAGO_ESCALERILLA='https://app.soymach.com/rF2V/3pt3diiy'; // Mach: membresia mensual de jugador de escalerilla
+function pagarMembresia(){window.open(LINK_PAGO_ESCALERILLA,'_blank','noopener');}
 var WA_SOCIOS_DEFECTO='56974723654'; // WhatsApp de Ricardo: recibe todas las consultas de socios
 // Abre WhatsApp con un mensaje ya escrito para quien quiere hacerse socio
 // (o regularizar su mensualidad). Siempre llega a Ricardo e indica el club.
@@ -1924,11 +1926,13 @@ function aplicarBloqueoMembresia(){
   if(est==='pausado'){
     titulo='Tu perfil esta desactivado';
     texto='Tus rankings aparecen en 0 hasta que regularices tu situacion. Paga tu membresia mensual de <b>'+MENSUALIDAD_TXT+'</b> y cuando el administrador registre el pago, todo volvera a la normalidad.';
-    botones='<button type="button" class="bloq-btn" onclick="contactarSocios(\'pausado\')">Regularizar por WhatsApp</button>';
+    botones='<button type="button" class="bloq-btn" onclick="pagarMembresia()">Pagar con Mach</button>'
+      +'<button type="button" class="bloq-btn alt" onclick="contactarSocios(\'pausado\')">Enviar comprobante por WhatsApp</button>';
   }else if(est==='sinvincular'){
     titulo='Aun no tienes un perfil activo';
     texto='Mientras tu perfil no este vinculado y con la membresia mensual de <b>'+MENSUALIDAD_TXT+'</b> al dia, los rankings se muestran en 0. Vincula tu perfil y regulariza tu situacion para volver a verlos.';
     botones='<button type="button" class="bloq-btn" onclick="toggleReclamarPanel()">Vincular mi perfil</button>'
+      +'<button type="button" class="bloq-btn alt" onclick="pagarMembresia()">Pagar con Mach</button>'
       +'<button type="button" class="bloq-btn alt" onclick="contactarSocios(\'socio\')">Quiero ser socio</button>';
   }else{
     titulo='Estas viendo el sitio como visita';
@@ -2047,7 +2051,7 @@ async function refrescarAvisoPago(){
     var limite=parseInt(d.dia_limite,10)||7;
     if(d.pausado){
       el.className='avisopago rojo';
-      el.innerHTML='<b>Tu perfil esta desactivado.</b> Regulariza el pago de tu membresia mensual ('+MENSUALIDAD_TXT+') para volver a jugar la escalerilla. Cuando el administrador registre tu pago, tu perfil se activa de nuevo.';
+      el.innerHTML='<b>Tu perfil esta desactivado.</b> Regulariza el pago de tu membresia mensual ('+MENSUALIDAD_TXT+') para volver a jugar la escalerilla. Cuando el administrador registre tu pago, tu perfil se activa de nuevo. <a href="'+LINK_PAGO_ESCALERILLA+'" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">Pagar con Mach</a>';
       el.hidden=false;return;
     }
     if(d.mostrar_recordatorio){
@@ -2055,7 +2059,7 @@ async function refrescarAvisoPago(){
       var cerrado=false;try{cerrado=sessionStorage.getItem(clave)==='1';}catch(e){}
       if(cerrado)return;
       el.className='avisopago ambar';
-      el.innerHTML='<span><b>Recordatorio de pago:</b> regulariza tu membresia mensual ('+MENSUALIDAD_TXT+') antes del dia '+limite+' para que tu perfil no se desactive y puedas seguir jugando la escalerilla.</span>'
+      el.innerHTML='<span><b>Recordatorio de pago:</b> regulariza tu membresia mensual ('+MENSUALIDAD_TXT+') antes del dia '+limite+' para que tu perfil no se desactive y puedas seguir jugando la escalerilla. <a href="'+LINK_PAGO_ESCALERILLA+'" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:underline">Pagar con Mach</a></span>'
         +'<button type="button" class="avisopago-x" aria-label="Cerrar aviso" onclick="cerrarAvisoPago()">&times;</button>';
       el.hidden=false;
     }
@@ -2795,25 +2799,61 @@ function _ptsHasta(nombre,partidosSerie,fechaCorte){
   return pts;
 }
 
-// "Jugador Destacado": el jugador activo con la racha de victorias
-// consecutivas mas larga vigente (usa el mismo motor de rachas del
-// perfil). Empate se resuelve por puntaje actual. Si nadie tiene
-// racha, no destaca a nadie.
-function calcularJugadorDelMes(){
-  var historialTodos=construirHistorialPorJugador();
-  var mejor=null;
-  for(var jugador in historialTodos){
-    var pJugador=null;
-    for(var i=0;i<DATA.players.length;i++){if(DATA.players[i].nombre===jugador){pJugador=DATA.players[i];break;}}
-    if(!pJugador||pJugador.retirado)continue;
-    var racha=calcularRachaActual(historialTodos[jugador]);
-    if(racha.tipo!=='W'||racha.cantidad<1)continue;
-    if(!mejor||racha.cantidad>mejor.cantidad||(racha.cantidad===mejor.cantidad&&pJugador.pts>mejor.pts)){
-      mejor={nombre:jugador,serie:pJugador.serie,cantidad:racha.cantidad,fotoCuerpoUrl:pJugador.fotoCuerpoUrl};
-    }
+// "Jugador del Momento": vitrina dinamica del hero. Se recalcula en cada
+// render a partir de DATA.results (se actualiza solo al ingresar
+// resultados). Puntaje de "momento" sobre los ultimos partidos del jugador
+// dentro de una ventana reciente, con mas peso a lo mas nuevo:
+//   victoria 3 pts (+1 si gana en 2 sets, +1 si vence a alguien con mas
+//   puntos que el), W.O. ganado 1 pt, derrota -1.5, W.O. perdido/doble W.O. -1.
+//   + bonus de racha vigente (+0.5 por victoria seguida desde la 2da, tope 1.5).
+// Ventana: ultimos MOMENTO_N partidos jugados en los ultimos MOMENTO_DIAS
+// dias antes del ultimo resultado cargado (asi, en receso, la vitrina no
+// queda vacia). Requiere >=2 partidos, puntaje >0 y ultimo resultado ganado.
+// Desempate: partido mas reciente, luego racha, luego puntos del ranking.
+var MOMENTO_N=5, MOMENTO_DIAS=30, MOMENTO_PESOS=[1,.85,.7,.55,.4];
+function calcularJugadorDelMomento(){
+  var historial=construirHistorialPorJugador();
+  var ptsPorNombre={},porNombre={};
+  DATA.players.forEach(function(p){ptsPorNombre[p.nombre]=p.pts||0;porNombre[p.nombre]=p;});
+  var ultimoTs=0,nombres=[];
+  for(var n in historial){
+    nombres.push(n);
+    var h=historial[n];
+    if(h.length){var t=parseFechaDDMMYYYY(h[h.length-1].fecha);if(t>ultimoTs)ultimoTs=t;}
   }
+  if(!ultimoTs)return null;
+  var corte=ultimoTs-MOMENTO_DIAS*86400000;
+  var mejor=null;
+  nombres.forEach(function(nombre){
+    var pj=porNombre[nombre];
+    if(!pj||pj.retirado)return;
+    var h=historial[nombre].filter(function(x){return parseFechaDDMMYYYY(x.fecha)>=corte;}).slice(-MOMENTO_N);
+    if(h.length<2)return;
+    var score=0,gan=0,upsets=0;
+    for(var k=0;k<h.length;k++){
+      var m=h[h.length-1-k],w=MOMENTO_PESOS[k]||.4,v;
+      if(m.resultado==='W'){
+        gan++;
+        if(m.wo)v=1;
+        else{
+          var sets=String(m.score||'').split(' ').length;
+          v=3+(sets===2?1:0);
+          if((ptsPorNombre[m.rival]||0)>(pj.pts||0)){v+=1;upsets++;}
+        }
+      }else v=m.wo?-1:-1.5;
+      score+=v*w;
+    }
+    var racha=calcularRachaActual(historial[nombre]);
+    var rachaW=racha.tipo==='W'?racha.cantidad:0;
+    if(rachaW>1)score+=Math.min(1.5,(rachaW-1)*.5);
+    if(score<=0||h[h.length-1].resultado!=='W')return;
+    var ult=parseFechaDDMMYYYY(h[h.length-1].fecha);
+    var c={nombre:nombre,serie:pj.serie,score:score,racha:rachaW,ganados:gan,jugados:h.length,upsets:upsets,ult:ult,pts:pj.pts||0,fotoCuerpoUrl:pj.fotoCuerpoUrl};
+    if(!mejor||c.score>mejor.score+1e-9||(Math.abs(c.score-mejor.score)<=1e-9&&(c.ult>mejor.ult||(c.ult===mejor.ult&&(c.racha>mejor.racha||(c.racha===mejor.racha&&c.pts>mejor.pts)))))){mejor=c;}
+  });
   return mejor;
 }
+var calcularJugadorDelMes=calcularJugadorDelMomento; // alias por compatibilidad
 
 var FRASES_DESTACADO=[
   "En racha imparable",
@@ -2909,7 +2949,7 @@ function fraseDestacado(nombre){
 }
 
 // Arma el contenido del banner "en vivo" del hero (entre la foto de
-// jugadores y Jugador del Mes) con datos que el propio club genera:
+// jugadores y Jugador del Momento) con datos que el propio club genera:
 // ultimo resultado jugado, proximo partido pendiente, lider del ranking
 // general y un resumen de partidos jugados/pendientes. Se llama cada vez
 // que rHeroStats() corre, asi que se mantiene al dia con cada refresco.
@@ -2955,10 +2995,14 @@ function construirTickerHero(){
 function rJugadorDelMes(){
   var el=document.getElementById('hjm');
   if(!el)return;
-  var jm=calcularJugadorDelMes();
+  var jm=calcularJugadorDelMomento();
   if(!jm){el.classList.remove('show');return;}
   document.getElementById('hjmNombre').textContent=jm.nombre;
-  document.getElementById('hjmDelta').textContent=fraseDestacado(jm.nombre)+' - '+jm.cantidad+(jm.cantidad===1?' victoria seguida':' victorias seguidas')+' - '+serieTxt(jm.serie);
+  var chips=[];
+  if(jm.racha>=2)chips.push(jm.racha+' victorias seguidas');
+  chips.push(jm.ganados+' de '+jm.jugados+' ultimos');
+  if(jm.upsets>0)chips.push(jm.upsets+(jm.upsets===1?' triunfo sobre un mejor rankeado':' triunfos sobre mejores rankeados'));
+  document.getElementById('hjmDelta').textContent=fraseDestacado(jm.nombre)+' - '+chips.join(' - ')+' - '+serieTxt(jm.serie);
   // Foto de cuerpo: viene directo del jugador (jugadores.foto_cuerpo_url
   // en Supabase, ya incluido en DATA.players). Si el jugador destacado no
   // tiene foto cargada, simplemente no se muestra (la tarjeta sigue
@@ -6136,7 +6180,7 @@ function tendenciasJugador(nombre){
 // la curva completa de puntos/posicion de un jugador a lo largo de la
 // temporada, semana a semana, recalculando desde DATA.results (sin
 // necesitar snapshots guardados). Usa solo puntos base, igual que
-// calcularJugadorDelMes(), por lo que es consistente con "Jugador del Mes".
+// calcularJugadorDelMes(), por lo que es consistente con "Jugador del Momento".
 function generarCortesSemanales(){
   if(!DATA.results.length)return [];
   var fechas=DATA.results.map(function(r){return parseFechaDDMMYYYY(r.fecha);});
