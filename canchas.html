@@ -192,7 +192,7 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase}
 
 @media(max-width:860px){.controls{grid-template-columns:1fr 1fr}.controls .q,#fMod,.controls .chk{grid-column:1/-1}}
-@media(max-width:520px){.hud b{font-size:22px}.sg{font-size:9px}.dgrid{grid-template-columns:1fr}.top .btn-lime{display:none}.brand{display:none}}
+@media(max-width:520px){.hud b{font-size:22px}.sg{font-size:9px}.dgrid{grid-template-columns:1fr}.brand{display:none}}
 .free{border-color:rgba(198,241,53,.7)!important;background:linear-gradient(165deg,rgba(40,70,30,.55),rgba(11,18,34,.95))!important}
 .freeb{position:absolute;right:16px;top:12px;font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--lime);color:#0B1220;padding:3px 9px;transform:skewX(-12deg);box-shadow:0 0 14px rgba(198,241,53,.45)}
 .reg{margin:26px 0 4px;font-family:var(--display);font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
@@ -239,6 +239,7 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
     <div class="eyebrow" data-i="eyebrow">Comunidad</div>
     <h1 data-ih="h1">Canchas de <span>tenis</span></h1>
     <p class="lead" data-i="lead">Información de canchas de todo Chile, compartida por los propios tenistas. Cualquier jugador registrado puede publicar, editar o eliminar sus canchas al instante.</p>
+    <div style="margin:0 0 22px"><button type="button" class="btn btn-lime" id="btnAdd2" data-i="add">+ Publicar cancha</button></div>
     <div class="hud">
       <div><b id="hTotal">–</b><small data-i="hCourts">Canchas</small></div>
       <div><b id="hFree">–</b><small data-i="hFree">Gratuitas</small></div>
@@ -460,7 +461,7 @@ on('fQ','input',function(){F.q=this.value;pintar();});
 on('fReg','change',function(){F.reg=this.value;pintar();});
 on('fSup','change',function(){F.sup=this.value;pintar();});
 on('fFree','change',function(){F.free=this.checked;pintar();});
-on('btnAdd','click',function(){abrirForm(null);});
+on('btnAdd','click',function(){abrirForm(null);});on('btnAdd2','click',function(){abrirForm(null);});
 on('xClose','click',cerrar);on('fCancel','click',cerrar);
 on('form','submit',guardar);on('cFree','change',syncFree);
 document.getElementById('ov').addEventListener('click',function(e){if(e.target===this)cerrar();});
@@ -476,7 +477,7 @@ document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener
 });});
 (async function(){
   LANG=langInicial();aplicarTextos();armarFiltros();
-  if(!CANCHAS_ACTIVO){document.getElementById('app').hidden=true;document.getElementById('closed').hidden=false;document.getElementById('btnAdd').hidden=true;return;}
+  if(!CANCHAS_ACTIVO){document.getElementById('app').hidden=true;document.getElementById('closed').hidden=false;document.getElementById('btnAdd').hidden=true;document.getElementById('btnAdd2').hidden=true;return;}
   document.getElementById('count').textContent=t('loading');
   await sesion();await cargar();
   if(new URLSearchParams(location.search).get('nueva')==='1')abrirForm(null);
