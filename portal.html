@@ -748,7 +748,7 @@ section[id]{scroll-margin-top:64px}
       <a href="#torneos" data-i18n="navigation.tournaments">Torneos</a>
       <a href="#desafios" data-i18n="navigation.challenges">Desafíos</a>
       <a href="#ranking" data-i18n="navigation.rankings">Rankings</a>
-      <a href="#" hidden data-i18n="navigation.news">Noticias</a>
+      <a href="canchas.html" class="js-canchas" data-i18n="navigation.courts">Canchas de Tenis</a>
     </nav>
 
     <div class="head-actions">
@@ -782,7 +782,7 @@ section[id]{scroll-margin-top:64px}
       <a href="#torneos" data-i18n="navigation.tournaments">Torneos</a>
       <a href="#desafios" data-i18n="navigation.challenges">Desafíos</a>
       <a href="#ranking" data-i18n="navigation.rankings">Rankings</a>
-      <a href="#" hidden data-i18n="navigation.news">Noticias</a>
+      <a href="canchas.html" class="js-canchas" data-i18n="navigation.courts">Canchas de Tenis</a>
     </nav>
     <div class="mobile-actions">
       <a href="chiletenis-pro.html" class="btn btn-outline btn-block" data-i18n="auth.signIn">Iniciar sesión</a>
@@ -878,6 +878,7 @@ section[id]{scroll-margin-top:64px}
           <p data-pt="priceTxt"></p>
           <div class="acts">
             <a href="#reclutamiento" class="btn btn-primary" data-pt="ctaMember"></a>
+            <a href="https://app.soymach.com/rF2V/3pt3diiy" class="btn btn-outline" id="payEsc" target="_blank" rel="noopener" hidden data-pt="ctaPayEsc"></a>
             <button type="button" class="btn btn-outline" id="installOpen" data-pt="ctaInstall"></button>
           </div>
         </div>
@@ -895,6 +896,7 @@ section[id]{scroll-margin-top:64px}
           <p data-pt="clubPriceTxt"></p>
           <div class="acts">
             <a href="#" class="btn btn-primary" id="clubQuote" target="_blank" rel="noopener" data-pt="ctaClub"></a>
+            <a href="https://app.soymach.com/rF2V/4pwcl8zq" class="btn btn-outline" id="payClub" target="_blank" rel="noopener" data-pt="ctaPayClub"></a>
           </div>
         </div>
       </div>
@@ -1060,7 +1062,7 @@ section[id]{scroll-margin-top:64px}
       <a href="#torneos" data-i18n="navigation.tournaments">Torneos</a>
       <a href="#desafios" data-i18n="navigation.challenges">Desafíos</a>
       <a href="#ranking" data-i18n="navigation.rankings">Rankings</a>
-      <a href="#" hidden data-i18n="navigation.news">Noticias</a>
+      <a href="canchas.html" class="js-canchas" data-i18n="navigation.courts">Canchas de Tenis</a>
       <a href="https://wa.me/56974723654" target="_blank" rel="noopener" data-i18n="footer.contact">Contacto</a>
     </nav>
     <!-- Redes sociales ocultas hasta crearlas: quitar el atributo hidden y poner los enlaces reales -->
@@ -1094,7 +1096,7 @@ section[id]{scroll-margin-top:64px}
           <h4 data-i18n="footer.communityHeading">Comunidad</h4>
           <a href="#desafios" data-i18n="navigation.challenges">Desafíos</a>
           <a href="#" data-i18n="footer.players">Jugadores</a>
-          <a href="#" hidden data-i18n="navigation.news">Noticias</a>
+          <a href="canchas.html" class="js-canchas" data-i18n="navigation.courts">Canchas de Tenis</a>
         </div>
         <div class="foot-col">
           <h4 data-i18n="footer.chiletenisHeading">ChileTenis PRO</h4>
@@ -1169,7 +1171,7 @@ section[id]{scroll-margin-top:64px}
     </form>
     <div id="frDone" hidden>
       <div class="fr-pay" id="frDoneTxt"></div>
-      <a href="https://app.soymach.com/rF2V/2nkk4kgl" class="btn btn-primary btn-block" id="frPay" target="_blank" rel="noopener" style="margin-top:12px" data-pt="frPay"></a>
+      <a href="https://app.soymach.com/rF2V/5xq4jy5r" class="btn btn-primary btn-block" id="frPay" target="_blank" rel="noopener" style="margin-top:12px" data-pt="frPay"></a>
       <a href="#" class="btn btn-block" id="frWhats" target="_blank" rel="noopener" style="margin-top:12px" data-pt="frWhats"></a>
       <p class="fr-note" data-pt="frNote"></p>
     </div>
@@ -1409,7 +1411,7 @@ var PT_DICT={
   playersLead:'Encuentra rivales para entrenar: conoce su nivel de juego y coordina tu partido. Para desafiar necesitas tu perfil con membresía activa.',
   plSearch:'Buscar jugador…',plAllClubs:'Todos los clubes',plAllLevels:'Todos los niveles',plAvail:'Disponible para jugar',plMore:'Ver más jugadores',
   plSerie:'Serie',plAvailable:'Disponible',plView:'Ver ficha →',plAll:'Abrir arena de jugadores →',plNone:'No hay jugadores que coincidan.',plCount:'{n} jugadores',
-  ctaMember:'Hazte socio',ctaInstall:'📲 Instalar la app',
+  ctaMember:'Hazte socio',ctaPayEsc:'Pagar membresía con Mach',ctaPayClub:'Pagar digitalización con Mach',ctaInstall:'📲 Instalar la app',
   instTitle:'Instala ChileTenis PRO en tu celular',
   instNote:'Queda como un ícono en tu pantalla de inicio, sin ir a la tienda de apps.',
   instNative:'Instalar ahora',openLadder:'Escalerilla abierta a todos',forming:'En formación',
@@ -1457,7 +1459,7 @@ var PT_DICT={
   playersLead:'Find practice partners: see their playing level and arrange your match. To challenge someone you need your profile with an active membership.',
   plSearch:'Search player…',plAllClubs:'All clubs',plAllLevels:'All levels',plAvail:'Available to play',plMore:'Show more players',
   plSerie:'Series',plAvailable:'Available',plView:'View profile →',plAll:'Open players arena →',plNone:'No players match.',plCount:'{n} players',
-  ctaMember:'Become a member',ctaInstall:'📲 Install the app',
+  ctaMember:'Become a member',ctaPayEsc:'Pay membership with Mach',ctaPayClub:'Pay digitization with Mach',ctaInstall:'📲 Install the app',
   instTitle:'Install ChileTenis PRO on your phone',
   instNote:'It appears as an icon on your home screen, no app store needed.',
   instNative:'Install now',openLadder:'Ladder open to everyone',forming:'Forming',
@@ -1520,7 +1522,10 @@ async function fetchClubes(){
     var res=await sbClient.from('clubes')
       .select('id,nombre,nombre_corto,slug,comuna,logo_url,sitio_web_externo,activo')
       .or('activo.eq.true,slug.eq.chiletenis-pro').not('slug','is',null).order('nombre');
-    return res.error?[]:res.data;
+    var lista=res.error?[]:res.data;
+    var pro=lista.filter(function(c){return c.slug==='chiletenis-pro';})[0];
+    var pe=document.getElementById('payEsc');if(pe)pe.hidden=!(pro&&pro.activo===true); // el cobro solo se ofrece cuando la escalerilla ya esta activa
+    return lista;
   }catch(err){console.warn('[portal] clubes',err);return [];}
 }
 // ---------- Perfil de amistosos (login Google + RPC crear_perfil_amistoso) ----------
@@ -1960,5 +1965,10 @@ async function loadHomeSections(){
 })();
 </script>
 
+<script>
+/* Interruptor de "Canchas de Tenis": false oculta los enlaces del portal (y cambia tambien CANCHAS_ACTIVO en canchas.html) */
+var CANCHAS_ACTIVO=true;
+if(!CANCHAS_ACTIVO)document.querySelectorAll('.js-canchas').forEach(function(a){a.hidden=true;});
+</script>
 </body>
 </html>
