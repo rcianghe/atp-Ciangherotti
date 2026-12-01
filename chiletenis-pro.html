@@ -2024,7 +2024,7 @@ function refrescarAvisoAporte(){
     var alDia=j.aporte_exento||(j.aporte_mes&&String(j.aporte_mes)>=mesActualSantiago());
     if(alDia){el.hidden=true;el.innerHTML='';return;}
     html='<span><b>💙 Aporte voluntario del mes:</b> ¿quieres aportar <b>'+APORTE_MONTO_TXT+'</b> mensuales para el buen funcionamiento de la página? '
-      +'Quien la hizo paga costos fijos de producción, por eso te lo recordaremos cada mes.</span>'
+      +'Quien la hizo paga costos fijos de producción, la creación y la siempre complicada misión de gestionarla, por eso te lo recordaremos cada mes. ¡Sé buen compañero de equipo, que lo gratis también cuesta! 😄</span>'
       +'<button type="button" class="aporte-btn" onclick="abrirAporteSocio()">Aporte socio</button>';
   }
   el.className='avisopago ambar';
