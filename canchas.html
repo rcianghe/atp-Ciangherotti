@@ -203,6 +203,7 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
 .pr{margin-top:10px;font-family:var(--display);font-size:20px;font-weight:700;color:var(--lime)}
 .pr small{font:500 11px var(--mono);color:var(--ink-dim);letter-spacing:.08em}
 .cm{margin-top:8px;font-size:13px;color:var(--ink-dim);line-height:1.45;font-style:italic}
+.maplink{display:block;text-decoration:underline;text-decoration-color:rgba(63,169,245,.5);text-underline-offset:3px}.maplink:hover{color:var(--sky)}.mapgo{font:600 11px var(--mono);letter-spacing:.06em;color:var(--sky);white-space:nowrap}
 .by{margin-top:10px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
 .cact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
@@ -307,7 +308,7 @@ var T={es:{
  confDel:'¿Eliminar esta cancha? No se puede deshacer.',none:'NO HAY CANCHAS PARA ESTA BÚSQUEDA',one:'cancha',many:'canchas',loading:'Cargando…',noconn:'No se pudo cargar.',
  fNombre:'Nombre del club o recinto *',fRegion:'Región *',fComuna:'Comuna *',fDir:'Dirección exacta *',fSup:'Superficie (opcional)',fN:'Cantidad de canchas (opcional)',fValor:'Valor por hora (CLP)',fFree:'Cancha gratuita',fCont:'Teléfono o contacto (opcional)',fCom:'Comentarios o impresiones (opcional)',
  selReg:'Selecciona…',noSup:'— sin indicar —',arcilla:'Arcilla',cemento:'Cemento',carpeta:'Carpeta',pasto:'Pasto',otra:'Otra',
- save:'Guardar',cancel:'Cancelar',saving:'Guardando…',saved:'Guardado.',deleted:'Cancha eliminada.',reqMsg:'Completa nombre, región, comuna y dirección.',err:'No se pudo guardar. Intenta de nuevo.',
+ verMapa:'Ver en mapa',save:'Guardar',cancel:'Cancelar',saving:'Guardando…',saved:'Guardado.',deleted:'Cancha eliminada.',reqMsg:'Completa nombre, región, comuna y dirección.',err:'No se pudo guardar. Intenta de nuevo.',
  newT:'// Publicar cancha',editT:'// Editar cancha',loginT:'Inicia sesión con Google para publicar. Solo pueden publicar jugadores registrados en ChileTenis PRO.',loginB:'Iniciar sesión con Google',
  noJug:'Tu cuenta aún no tiene un perfil de jugador. Crea tu perfil para poder publicar canchas.',createB:'Crear mi perfil',
  closedMsg:'Esta sección está cerrada por ahora.',disclaimer:'La información es publicada por los usuarios y puede cambiar: confirma valores y horarios con el recinto antes de ir.',foot:'ChileTenis PRO · Escalerillas y torneos de tenis'},
@@ -319,7 +320,7 @@ en:{
  confDel:'Delete this court? This cannot be undone.',none:'NO COURTS MATCH YOUR SEARCH',one:'court',many:'courts',loading:'Loading…',noconn:'Could not load.',
  fNombre:'Club or venue name *',fRegion:'Region *',fComuna:'District (comuna) *',fDir:'Exact address *',fSup:'Surface (optional)',fN:'Number of courts (optional)',fValor:'Price per hour (CLP)',fFree:'Free court',fCont:'Phone or contact (optional)',fCom:'Comments or impressions (optional)',
  selReg:'Select…',noSup:'— not specified —',arcilla:'Clay',cemento:'Concrete',carpeta:'Carpet',pasto:'Grass',otra:'Other',
- save:'Save',cancel:'Cancel',saving:'Saving…',saved:'Saved.',deleted:'Court deleted.',reqMsg:'Fill in name, region, district and address.',err:'Could not save. Please try again.',
+ verMapa:'View on map',save:'Save',cancel:'Cancel',saving:'Saving…',saved:'Saved.',deleted:'Court deleted.',reqMsg:'Fill in name, region, district and address.',err:'Could not save. Please try again.',
  newT:'// Add a court',editT:'// Edit court',loginT:'Sign in with Google to post. Only players registered in ChileTenis PRO can post.',loginB:'Sign in with Google',
  noJug:'Your account has no player profile yet. Create your profile to post courts.',createB:'Create my profile',
  closedMsg:'This section is closed for now.',disclaimer:'Information is posted by users and may change: confirm prices and hours with the venue before you go.',foot:'ChileTenis PRO · Tennis ladders and tournaments'}};
@@ -346,11 +347,12 @@ function contactoHtml(c){
   if(d.length>=8)return '<a class="chip ok" href="tel:'+esc(d)+'">📞 '+esc(c)+'</a>';
   return '<span class="chip">'+esc(c)+'</span>';
 }
+function mapaUrl(c){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.direccion,c.comuna,c.region,'Chile'].join(', '));}
 function tarjeta(c){
   var mine=MYUSER&&c.user_id===MYUSER.id;
   var h='<article class="ccard'+(c.gratuita?' free':'')+(mine?' mine':'')+'">';
   if(c.gratuita)h+='<span class="freeb">'+t('free')+'</span>';
-  h+='<div class="cn">'+esc(c.nombre)+'</div><div class="ad">📍 '+esc(c.direccion)+'</div>';
+  h+='<div class="cn">'+esc(c.nombre)+'</div><a class="ad maplink" href="'+esc(mapaUrl(c))+'" target="_blank" rel="noopener" title="'+esc(t('verMapa'))+'">📍 '+esc(c.direccion)+'<span class="mapgo"> · '+esc(t('verMapa'))+' ↗</span></a>';
   h+='<div class="chips">';
   if(c.superficie)h+='<span class="chip">'+esc(T.es[c.superficie]?t(c.superficie):c.superficie)+'</span>';
   if(c.cantidad_canchas)h+='<span class="chip">'+(c.cantidad_canchas===1?t('court1'):t('courtsN',{n:c.cantidad_canchas}))+'</span>';
