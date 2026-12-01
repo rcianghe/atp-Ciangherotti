@@ -204,6 +204,13 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
 .pr small{font:500 11px var(--mono);color:var(--ink-dim);letter-spacing:.08em}
 .cm{margin-top:8px;font-size:13px;color:var(--ink-dim);line-height:1.45;font-style:italic}
 .maplink{display:block;text-decoration:underline;text-decoration-color:rgba(63,169,245,.5);text-underline-offset:3px}.maplink:hover{color:var(--sky)}.mapgo{font:600 11px var(--mono);letter-spacing:.06em;color:var(--sky);white-space:nowrap}
+.detbtn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(63,169,245,.5);color:var(--sky);font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.detbtn:hover{background:rgba(63,169,245,.1)}
+.detbtn i{font-style:normal;display:inline-block;transition:transform .2s}
+.detbtn[aria-expanded=true] i{transform:rotate(180deg)}
+.detbox{overflow:hidden;max-height:0;opacity:0;transition:max-height .3s ease,opacity .25s ease,margin .25s;margin-top:0}
+.detbox.open{max-height:600px;opacity:1;margin-top:10px}
+.detbox div{padding:10px 12px;border-left:2px solid var(--sky);background:rgba(63,169,245,.08);font-size:13px;line-height:1.5;color:var(--ink);white-space:pre-line}
 .by{margin-top:10px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
 .cact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
@@ -277,6 +284,7 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
       <label><span data-i="fN">Cantidad de canchas (opcional)</span><input class="field" id="cN" type="number" min="1" max="200" inputmode="numeric"></label>
       <label><span data-i="fValor">Valor por hora (CLP)</span><input class="field" id="cValor" type="number" min="0" max="1000000" inputmode="numeric"></label>
       <label><span>&nbsp;</span><span class="chk"><input type="checkbox" id="cFree"> <span data-i="fFree">Cancha gratuita</span></span></label>
+      <label class="full"><span data-i="fDet">Detalle del valor por hora (opcional)</span><textarea class="field" id="cDet" maxlength="800" data-ip="detPh"></textarea></label>
       <label class="full"><span data-i="fCont">Teléfono o contacto (opcional)</span><input class="field" id="cCont" maxlength="120"></label>
       <label class="full"><span data-i="fCom">Comentarios o impresiones (opcional)</span><textarea class="field" id="cCom" maxlength="600"></textarea></label>
       <div class="full"><div class="dact" style="margin-top:4px"><button class="btn btn-lime" type="submit" id="fSave" data-i="save">Guardar</button><button class="btn btn-ghost" type="button" id="fCancel" data-i="cancel">Cancelar</button></div><div class="fmsg" id="fMsg"></div></div>
@@ -308,7 +316,7 @@ var T={es:{
  confDel:'¿Eliminar esta cancha? No se puede deshacer.',none:'NO HAY CANCHAS PARA ESTA BÚSQUEDA',one:'cancha',many:'canchas',loading:'Cargando…',noconn:'No se pudo cargar.',
  fNombre:'Nombre del club o recinto *',fRegion:'Región *',fComuna:'Comuna *',fDir:'Dirección exacta *',fSup:'Superficie (opcional)',fN:'Cantidad de canchas (opcional)',fValor:'Valor por hora (CLP)',fFree:'Cancha gratuita',fCont:'Teléfono o contacto (opcional)',fCom:'Comentarios o impresiones (opcional)',
  selReg:'Selecciona…',noSup:'— sin indicar —',arcilla:'Arcilla',cemento:'Cemento',carpeta:'Carpeta',pasto:'Pasto',otra:'Otra',
- verMapa:'Ver en mapa',save:'Guardar',cancel:'Cancelar',saving:'Guardando…',saved:'Guardado.',deleted:'Cancha eliminada.',reqMsg:'Completa nombre, región, comuna y dirección.',err:'No se pudo guardar. Intenta de nuevo.',
+ verMapa:'Ver en mapa',detBtn:'Detalle del valor por hora',fDet:'Detalle del valor por hora (opcional)',detPh:'Ej: Lun-Vie 8:00-18:00 $8.000 · Lun-Vie 18:00-23:00 $12.000 · Sáb-Dom $15.000',save:'Guardar',cancel:'Cancelar',saving:'Guardando…',saved:'Guardado.',deleted:'Cancha eliminada.',reqMsg:'Completa nombre, región, comuna y dirección.',err:'No se pudo guardar. Intenta de nuevo.',
  newT:'// Publicar cancha',editT:'// Editar cancha',loginT:'Inicia sesión con Google para publicar. Solo pueden publicar jugadores registrados en ChileTenis PRO.',loginB:'Iniciar sesión con Google',
  noJug:'Tu cuenta aún no tiene un perfil de jugador. Crea tu perfil para poder publicar canchas.',createB:'Crear mi perfil',
  closedMsg:'Esta sección está cerrada por ahora.',disclaimer:'La información es publicada por los usuarios y puede cambiar: confirma valores y horarios con el recinto antes de ir.',foot:'ChileTenis PRO · Escalerillas y torneos de tenis'},
@@ -320,7 +328,7 @@ en:{
  confDel:'Delete this court? This cannot be undone.',none:'NO COURTS MATCH YOUR SEARCH',one:'court',many:'courts',loading:'Loading…',noconn:'Could not load.',
  fNombre:'Club or venue name *',fRegion:'Region *',fComuna:'District (comuna) *',fDir:'Exact address *',fSup:'Surface (optional)',fN:'Number of courts (optional)',fValor:'Price per hour (CLP)',fFree:'Free court',fCont:'Phone or contact (optional)',fCom:'Comments or impressions (optional)',
  selReg:'Select…',noSup:'— not specified —',arcilla:'Clay',cemento:'Concrete',carpeta:'Carpet',pasto:'Grass',otra:'Other',
- verMapa:'View on map',save:'Save',cancel:'Cancel',saving:'Saving…',saved:'Saved.',deleted:'Court deleted.',reqMsg:'Fill in name, region, district and address.',err:'Could not save. Please try again.',
+ verMapa:'View on map',detBtn:'Price per hour details',fDet:'Price per hour details (optional)',detPh:'E.g. Mon-Fri 8am-6pm $8,000 · Mon-Fri 6pm-11pm $12,000 · Sat-Sun $15,000',save:'Save',cancel:'Cancel',saving:'Saving…',saved:'Saved.',deleted:'Court deleted.',reqMsg:'Fill in name, region, district and address.',err:'Could not save. Please try again.',
  newT:'// Add a court',editT:'// Edit court',loginT:'Sign in with Google to post. Only players registered in ChileTenis PRO can post.',loginB:'Sign in with Google',
  noJug:'Your account has no player profile yet. Create your profile to post courts.',createB:'Create my profile',
  closedMsg:'This section is closed for now.',disclaimer:'Information is posted by users and may change: confirm prices and hours with the venue before you go.',foot:'ChileTenis PRO · Tennis ladders and tournaments'}};
@@ -358,6 +366,7 @@ function tarjeta(c){
   if(c.cantidad_canchas)h+='<span class="chip">'+(c.cantidad_canchas===1?t('court1'):t('courtsN',{n:c.cantidad_canchas}))+'</span>';
   h+=contactoHtml(c.contacto)+'</div>';
   if(!c.gratuita&&c.valor_hora!=null)h+='<div class="pr">'+clp(c.valor_hora)+' <small>'+t('perH')+'</small></div>';
+  if(c.detalle_valor)h+='<button type="button" class="detbtn" data-dt="'+esc(c.id)+'" aria-expanded="false">'+esc(t('detBtn'))+' <i>▾</i></button><div class="detbox" id="dt-'+esc(c.id)+'"><div>'+esc(c.detalle_valor)+'</div></div>';
   if(c.comentarios)h+='<div class="cm">“'+esc(c.comentarios)+'”</div>';
   h+='<div class="by">'+(mine?t('mine'):t('by',{n:esc(c.autor_nombre)}))+'</div>';
   if(mine)h+='<div class="cact"><button class="btn btn-ghost btn-sm" data-ed="'+esc(c.id)+'">'+t('edit')+'</button><button class="btn btn-ghost btn-sm" data-dl="'+esc(c.id)+'">'+t('del')+'</button></div>';
@@ -431,6 +440,7 @@ function abrirForm(c){
   document.getElementById('cDir').value=c?c.direccion:'';
   document.getElementById('cN').value=c&&c.cantidad_canchas?c.cantidad_canchas:'';
   document.getElementById('cValor').value=c&&c.valor_hora!=null?c.valor_hora:'';
+  document.getElementById('cDet').value=c&&c.detalle_valor?c.detalle_valor:'';
   document.getElementById('cFree').checked=!!(c&&c.gratuita);
   document.getElementById('cCont').value=c&&c.contacto?c.contacto:'';
   document.getElementById('cCom').value=c&&c.comentarios?c.comentarios:'';
@@ -444,7 +454,7 @@ async function guardar(e){
   var v=function(id){return document.getElementById(id).value.trim();};
   var row={nombre:v('cNombre'),region:v('cRegion'),comuna:v('cComuna'),direccion:v('cDir'),
     superficie:v('cSup')||null,cantidad_canchas:v('cN')?parseInt(v('cN'),10):null,
-    gratuita:document.getElementById('cFree').checked,valor_hora:null,contacto:v('cCont')||null,comentarios:v('cCom')||null};
+    gratuita:document.getElementById('cFree').checked,valor_hora:null,contacto:v('cCont')||null,detalle_valor:(document.getElementById('cFree').checked?'':v('cDet'))||null,comentarios:v('cCom')||null};
   if(row.gratuita)row.valor_hora=0;else if(v('cValor'))row.valor_hora=parseInt(v('cValor'),10);
   if(row.nombre.length<2||!row.region||row.comuna.length<2||row.direccion.length<3){msg('reqMsg','err');return;}
   var b=document.getElementById('fSave');b.disabled=true;msg('saving');
@@ -472,6 +482,8 @@ document.getElementById('list').addEventListener('click',function(e){
   var a=e.target.closest('[data-ed]'),d=e.target.closest('[data-dl]');
   if(a){var c=ALL.filter(function(x){return x.id===a.getAttribute('data-ed');})[0];if(c)abrirForm(c);}
   if(d)borrar(d.getAttribute('data-dl'));
+  var tg=e.target.closest('[data-dt]');
+  if(tg){var bx=document.getElementById('dt-'+tg.getAttribute('data-dt')),o=!bx.classList.contains('open');bx.classList.toggle('open',o);tg.setAttribute('aria-expanded',o?'true':'false');}
 });
 document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){
   LANG=b.getAttribute('data-lang');try{localStorage.setItem('ctp_lang',LANG);}catch(e){}
