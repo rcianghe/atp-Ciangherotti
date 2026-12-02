@@ -195,6 +195,10 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
 
 @media(max-width:860px){.controls{grid-template-columns:1fr 1fr}.controls .q,#fMod,.controls .chk{grid-column:1/-1}}
 @media(max-width:520px){.hud b{font-size:22px}.sg{font-size:9px}.dgrid{grid-template-columns:1fr}.top .btn-lime{display:none}.brand{display:none}}
+.encb{margin:12px 0;padding:10px 12px;border:1px solid rgba(255,200,60,.5);background:rgba(255,200,60,.08);display:grid;gap:3px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.encb b{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ffc83c}
+.encb span{font-family:var(--display);font-weight:700;font-size:15px}
+.encb small{font-size:12px;color:var(--ink-dim);line-height:1.4}
 </style>
 </head>
 <body>
@@ -230,6 +234,7 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
     <select class="field" id="fSerie"></select>
     <select class="field" id="fMod"></select>
     <label class="chk"><input type="checkbox" id="fDisp"> <span data-i="onlyAvail">Solo disponibles</span></label>
+    <label class="chk"><input type="checkbox" id="fEnc"> <span data-i="onlyEnc">Solo encargados de club</span></label>
   </section>
 
   <div class="count" id="count"></div>
@@ -257,7 +262,7 @@ var SUPABASE_URL='https://hjqzpxsqdbjcidmlvgkv.supabase.co';
 var SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqcXpweHNxZGJqY2lkbWx2Z2t2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMjU0NzIsImV4cCI6MjEwMTcwMTQ3Mn0.MNPwvAMtxFTWr-7ONIevrFDe7hC2Bd7z-dsm9H8zWIo';
 var WA='56974723654';
 var sb=(typeof supabase!=='undefined')?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-var ALL=[],TIT={},POS={},shown=24,F={q:'',nivel:'',serie:'',mod:'',disp:false};
+var ALL=[],TIT={},POS={},shown=24,F={q:'',nivel:'',serie:'',mod:'',disp:false,enc:false};
 var MYID=null,MYNAME=null,MYUSER=null,OPEN=null,HAB={},HABOK=false,FORM=null,SENDING=false,MSG='';
 var NIVELES={'principiante':1,'intermedio':2,'avanzado':3,'competitivo':4,'pro':4,'profesional':4};
 var DIAS=[['lun','L','M'],['mar','M','T'],['mie','X','W'],['jue','J','T'],['vie','V','F'],['sab','S','S'],['dom','D','S']];
@@ -272,7 +277,7 @@ es:{
  hPlayers:'Jugadores',hAvail:'Disponibles',hTitles:'Títulos',search:'Buscar por nombre…',
  allLevels:'Todos los niveles',allSeries:'Todas las series',allMods:'Toda modalidad',
  mClub:'Escalerilla de club',mPro:'Escalerilla ChileTenis Pro',mAm:'Amistosos · sin club',
- onlyAvail:'Solo disponibles',more:'Ver más jugadores',
+ onlyAvail:'Solo disponibles',onlyEnc:'Solo encargados de club',encChip:'Encargado de club',encNote:'Puedes desafiarlo y coordinar encuentros entre clubes por el chat directo.',more:'Ver más jugadores',
  ctaT:'¿No tienes club ni escalerilla?',
  ctaP:'Crea tu perfil de amistosos y aparece en esta lista para que otros jugadores te encuentren. Membresía de $5.000 al mes, solo partidos amistosos.',
  ctaB:'Crear mi perfil de amistosos',foot:'ChileTenis PRO · Escalerillas y torneos de tenis',
@@ -307,7 +312,7 @@ en:{
  hPlayers:'Players',hAvail:'Available',hTitles:'Titles',search:'Search by name…',
  allLevels:'All levels',allSeries:'All series',allMods:'Any format',
  mClub:'Club ladder',mPro:'ChileTenis Pro ladder',mAm:'Friendlies · no club',
- onlyAvail:'Available only',more:'Show more players',
+ onlyAvail:'Available only',onlyEnc:'Club managers only',encChip:'Club manager',encNote:'You can challenge them and arrange inter-club matches through the direct chat.',more:'Show more players',
  ctaT:'No club or ladder yet?',
  ctaP:'Create your friendlies profile and show up in this list so other players can find you. CLP 5,000 per month, friendly matches only.',
  ctaB:'Create my friendlies profile',foot:'ChileTenis PRO · Tennis ladders and tournaments',
@@ -389,6 +394,10 @@ async function cargar(){
     var b=await sb.from('posiciones_historicas').select('jugador_id,serie,temporada,periodo,posicion').order('posicion',{ascending:true}).limit(5000);
     (b.data||[]).forEach(function(x){(POS[x.jugador_id]=POS[x.jugador_id]||[]).push(x);});
   }catch(e){console.warn(e);}
+  try{
+    var ce=await sb.from('clubes').select('nombre,encargado_jugador_id').not('encargado_jugador_id','is',null);
+    (ce.data||[]).forEach(function(c){(ENC[c.encargado_jugador_id]=ENC[c.encargado_jugador_id]||[]).push(c.nombre);});
+  }catch(e){console.warn(e);}
   var ids={};ALL.forEach(function(j){ids[j.id]=1;});
   var totTit=0;Object.keys(TIT).forEach(function(id){if(ids[id])totTit+=TIT[id].length;});
   document.getElementById('hTotal').textContent=ALL.length;
@@ -417,6 +426,8 @@ async function sesion(){
     }
   }catch(e){console.warn(e);}
 }
+var ENC={}; // jugador_id -> [nombres de club que administra]
+function encTxt(j){var c=ENC[j.id];return c&&c.length?c.join(' · '):'';}
 function armarFiltros(){
   var niv={},ser={};
   ALL.forEach(function(j){var f=ficha(j);if(f.nivel)niv[f.nivel]=1;if(j.serie)ser[j.serie]=1;});
@@ -437,14 +448,17 @@ function pintar(){
     if(F.serie&&j.serie!==F.serie)return false;
     if(F.mod&&modOf(j)!==F.mod)return false;
     if(F.disp&&!isDisp(j))return false;
+    if(F.enc&&!ENC[j.id])return false;
     return true;
   });
+  lista.sort(function(a,b){return (ENC[b.id]?1:0)-(ENC[a.id]?1:0);});
   document.getElementById('count').innerHTML='<b>'+lista.length+'</b> '+t(lista.length===1?'one':'many');
   var g=document.getElementById('grid');
   if(!lista.length){g.innerHTML='<div class="empty">'+esc(ALL.length?t('nomatch'):t('loading'))+'</div>';document.getElementById('more').hidden=true;return;}
   g.innerHTML=lista.slice(0,shown).map(function(j){
     var f=ficha(j),n=nivelN(f),m=modOf(j),nt=(TIT[j.id]||[]).length,bp=mejorPos(j.id);
-    var chips=(j.serie?'<span class="chip">'+esc(t('serie'))+' '+esc(j.serie)+'</span>':'')
+    var chips=(ENC[j.id]?'<span class="chip gold">★ '+esc(t('encChip'))+'</span>':'')
+      +(j.serie?'<span class="chip">'+esc(t('serie'))+' '+esc(j.serie)+'</span>':'')
       +(nt?'<span class="chip gold">'+esc(t(nt===1?'nTit1':'nTitN',{n:nt}))+'</span>':'')
       +(bp?'<span class="chip">'+esc(t('best',{n:bp}))+'</span>':'')
       +(j.run_ranking?'<span class="chip">'+esc(t('runChip',{n:j.run_ranking}))+'</span>':'')
@@ -513,6 +527,7 @@ function abrir(id){
     '<button class="x" type="button" id="xClose" aria-label="Cerrar">✕</button>'
     +'<div class="dtag">'+esc(t('dossier'))+'</div>'
     +'<div class="dhead"><span class="ring">'+avatar(j)+'</span><div style="min-width:0"><div class="nm" id="dName"><span style="white-space:normal">'+esc(j.nombre)+'</span>'+bandera(j.bandera_iso)+'</div><div class="mod '+(modOf(j)==='pro'?'pro':(modOf(j)==='amistoso'?'am':''))+'">'+esc(modTxt(j))+'</div></div></div>'
+    +(ENC[j.id]?'<div class="encb"><b>★ '+esc(t('encChip'))+'</b><span>'+esc(encTxt(j))+'</span><small>'+esc(t('encNote'))+'</small></div>':'')
     +'<div class="meter"><span class="lbl">'+esc(t('level'))+'</span><span class="segs">'+segs(n)+'</span><span class="val">'+esc(f.nivel?val(f.nivel):t('noSheet'))+'</span></div>'
     +'<div class="dgrid">'
       +'<div><small>'+esc(t('serie'))+'</small><b>'+esc(j.serie||'—')+'</b></div>'
@@ -702,6 +717,7 @@ on('fNivel','change',function(){F.nivel=this.value;shown=24;pintar();});
 on('fSerie','change',function(){F.serie=this.value;shown=24;pintar();});
 on('fMod','change',function(){F.mod=this.value;shown=24;pintar();});
 on('fDisp','change',function(){F.disp=this.checked;shown=24;pintar();});
+on('fEnc','change',function(){F.enc=this.checked;shown=24;pintar();});
 on('more','click',function(){shown+=24;pintar();});
 document.querySelectorAll('.lang button').forEach(function(b){
   b.addEventListener('click',function(){
