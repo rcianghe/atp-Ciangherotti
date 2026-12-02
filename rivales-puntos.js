@@ -46,6 +46,11 @@ function rpEnsureStyles() {
     + '.rpsumrow.total{font-weight:800;color:var(--bl);font-size:.9rem}'
     + '.mpmain{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .5rem}'
     + '.mpbig{font-family:"Bebas Neue",sans-serif;font-size:2rem;line-height:1;color:var(--am);min-width:48px;text-align:center}'
+    + '.mprows{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}'
+    + '.mprow{display:flex;align-items:center;gap:.75rem;padding:.55rem .7rem;border-radius:12px;background:rgba(255,255,255,.05)}'
+    + '.mpmed{font-family:"Bebas Neue",sans-serif;font-size:1.7rem;line-height:1;min-width:44px;text-align:center;color:var(--am)}'
+    + '.mpinf{flex:1;min-width:0}.mpser{font-weight:700;color:var(--bl);font-size:.95rem}'
+    + '.mppos{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.05rem;color:var(--gl);white-space:nowrap}.mppos.top{color:var(--am)}'
     + '.mpchips{display:flex;flex-wrap:wrap;gap:.4rem}'
     + '.mpchip{font-size:.72rem;color:var(--gl);background:rgba(255,255,255,.06);border-radius:12px;padding:.15rem .55rem}.mpchip b{color:var(--bl)}.mpchip i{font-style:normal;opacity:.7}'
     + '.rpsumrow.total b{color:var(--am);font-family:"Bebas Neue",sans-serif;font-size:1.2rem;letter-spacing:.5px}';
@@ -191,7 +196,7 @@ function rpPartidosTorneo(nombre) {
             } else pts = n === 2 ? P.pierde2sets : P.pierde3sets;
           }
           out.push({ pts: pts, gano: gano, bagel: bagel, wo: wo, rival: rival, det: det,
-            ronda: ri + 1, torneo: (t.nombre || (t.serie ? 'Serie ' + t.serie : 'Abierto')) + ' ' + t.temporada,
+            ronda: ri + 1, torneo: (t.nombre || (t.serie ? mpTxtSerie(t.serie) : 'Abierto')) + ' ' + t.temporada,
             fecha: p.fecha || '' });
         });
       });
@@ -235,7 +240,19 @@ function rRivalesPuntosTodo(nombre) {
    admin: temporadas pasadas), titulos (campeon = 1er lugar de esa serie) y
    la posicion actual en el ranking de su serie.
    ========================================================================== */
-var MP_SERIE_ORDEN = { A: 0, B: 1, C: 2 };
+var MP_SERIE_ORDEN_BASE = { A: 0, B: 1, C: 2 };
+// Orden de las series del club (la primera es la mas alta). Usa la lista
+// configurada del club cuando la pagina la tiene; si no, A > B > C.
+function mpOrdenSerie(id) {
+  if (typeof serieIdx === 'function') { var i = serieIdx(id); return i >= 0 ? i : undefined; }
+  return MP_SERIE_ORDEN_BASE[id];
+}
+function mpIdsSeries() {
+  return (typeof serieIds === 'function') ? serieIds() : ['A', 'B', 'C'];
+}
+function mpTxtSerie(id) {
+  return (typeof serieTxt === 'function') ? serieTxt(id) : 'Serie ' + id;
+}
 var MP_CACHE = {};
 
 async function mpCargarPosiciones(nombre) {
@@ -269,7 +286,7 @@ function mpCandidatos(tits, posiciones, serieActual, posActual, jugadorActivo) {
 }
 
 function mpOrdenar(a, b) {
-  var sa = MP_SERIE_ORDEN[a.serie], sb = MP_SERIE_ORDEN[b.serie];
+  var sa = mpOrdenSerie(a.serie), sb = mpOrdenSerie(b.serie);
   if (sa !== sb) return sa - sb;
   if (a.pos !== b.pos) return a.pos - b.pos;
   return b.anio - a.anio;
@@ -277,30 +294,38 @@ function mpOrdenar(a, b) {
 
 function mpEtiqueta(m) {
   var puesto = m.pos === 1 ? 'Campeón' : m.pos + '° lugar';
-  return puesto + ' · Serie ' + m.serie;
+  return puesto + ' · ' + mpTxtSerie(m.serie);
 }
 
-/** HTML del bloque. '' si no hay ningun dato. */
+/** HTML del bloque. '' si no hay ningun dato.
+ *  Una fila por cada serie (o categoria) que tenga registro, ordenadas de la
+ *  mas alta a la mas baja, con su mejor puesto. Si el club maneja una sola,
+ *  sale solo esa; las que no tienen registro no aparecen hasta que lo haya. */
 function rMejorPosicion(nombre, tits, posiciones, serieActual, posActual, jugadorActivo) {
   rpEnsureStyles();
-  var c = mpCandidatos(tits, posiciones, serieActual, posActual, jugadorActivo).filter(function (x) { return MP_SERIE_ORDEN[x.serie] !== undefined && x.pos > 0; });
+  var c = mpCandidatos(tits, posiciones, serieActual, posActual, jugadorActivo).filter(function (x) { return x.serie && x.pos > 0; });
   if (!c.length) return '';
-  c.sort(mpOrdenar);
-  var mejor = c[0];
-  var cuando = mejor.origen === 'actual' ? 'Temporada actual' : ((mejor.periodo ? mejor.periodo + ' ' : '') + mejor.anio);
-  // mejor puesto por serie
+  // mejor puesto por serie/categoria (los puestos mas altos mandan; luego el mas reciente)
   var porSerie = {};
-  c.forEach(function (x) { if (!porSerie[x.serie] || mpOrdenar(x, porSerie[x.serie]) < 0) porSerie[x.serie] = x; });
-  var chips = ['A', 'B', 'C'].filter(function (s) { return porSerie[s]; }).map(function (s) {
-    var x = porSerie[s];
-    return '<span class="mpchip"><b>Serie ' + s + '</b> ' + (x.pos === 1 ? '🏆 1°' : x.pos + '°') + ' <i>' + esc(x.origen === 'actual' ? 'hoy' : x.anio) + '</i></span>';
+  c.forEach(function (x) {
+    var o = mpOrdenSerie(x.serie); x._o = (o === undefined) ? 999 : o;
+    var a = porSerie[x.serie];
+    if (!a || x.pos < a.pos || (x.pos === a.pos && x.anio > a.anio)) porSerie[x.serie] = x;
+  });
+  var lista = Object.keys(porSerie).map(function (k) { return porSerie[k]; });
+  lista.sort(function (a, b) { return (a._o - b._o) || String(a.serie).localeCompare(String(b.serie)); });
+  var filas = lista.map(function (x) {
+    var cuando = x.origen === 'actual' ? 'Temporada actual' : ((x.periodo ? x.periodo + ' ' : '') + x.anio);
+    var medalla = x.pos === 1 ? '🏆' : (x.pos === 2 ? '🥈' : (x.pos === 3 ? '🥉' : '#' + x.pos));
+    var puesto = x.pos === 1 ? 'Campeón' : x.pos + '° lugar';
+    return '<div class="mprow"><span class="mpmed">' + medalla + '</span>'
+      + '<div class="mpinf"><div class="mpser">' + esc(mpTxtSerie(x.serie)) + '</div><div class="rpdet">' + esc(cuando) + '</div></div>'
+      + '<span class="mppos' + (x.pos === 1 ? ' top' : '') + '">' + esc(puesto) + '</span></div>';
   }).join('');
   var actual = (jugadorActivo && serieActual && posActual)
-    ? '<div class="rpdet" style="margin-top:.35rem">Posición actual: ' + posActual + '° en Serie ' + esc(serieActual) + '</div>' : '';
+    ? '<div class="rpdet" style="margin-top:.45rem">Posición actual: ' + posActual + '° en ' + esc(mpTxtSerie(serieActual)) + '</div>' : '';
   return '<div class="rpblk mpblk"><div class="rmt">Mejor posición histórica</div>'
-    + '<div class="mpmain"><span class="mpbig">' + (mejor.pos === 1 ? '🏆' : '#' + mejor.pos) + '</span>'
-    + '<div><div class="rpopp" style="white-space:normal">' + esc(mpEtiqueta(mejor)) + '</div><div class="rpdet">' + esc(cuando) + '</div></div></div>'
-    + (chips ? '<div class="mpchips">' + chips + '</div>' : '') + actual + '</div>';
+    + '<div class="mprows">' + filas + '</div>' + actual + '</div>';
 }
 
 /**
@@ -343,7 +368,7 @@ function rpConstruirResultadosTorneo() {
     if (vis && vis[tipo] === false) return;
     Object.keys(porTipo[tipo] || {}).forEach(function (key) {
       var t = porTipo[tipo][key];
-      var nombreTorneo = (t.nombre || (t.serie ? 'Torneo Serie ' + t.serie : (tipo === 'abierto' ? 'Torneo Abierto' : 'Torneo Interno'))) + ' ' + t.temporada;
+      var nombreTorneo = (t.nombre || (t.serie ? 'Torneo ' + mpTxtSerie(t.serie) : (tipo === 'abierto' ? 'Torneo Abierto' : 'Torneo Interno'))) + ' ' + t.temporada;
       (t.rondas || []).forEach(function (ronda) {
         ronda.forEach(function (m) {
           var p = m.raw || {};
