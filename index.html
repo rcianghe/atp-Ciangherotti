@@ -3666,7 +3666,7 @@ async function cargarConfigClubSupabase(){
   if(!window.supabaseClient)return;
   try{
     var res=await window.supabaseClient.from('clubes')
-      .select('nombre,nombre_corto,logo_url,whatsapp_numero,mascota_hero_url,trofeo_url,hero_tagline,og_image_url,tema,zonas_entrega,albumes_galeria')
+      .select('nombre,nombre_corto,logo_url,whatsapp_numero,mascota_hero_url,trofeo_url,hero_tagline,og_image_url,tema,zonas_entrega,albumes_galeria,encargado_nombre,encargado_jugador_id')
       .eq('id',CLUB_ACTUAL_ID).maybeSingle();
     if(res.error||!res.data){
       console.warn('No se pudo cargar la configuracion del club, se mantienen los valores por defecto.',res.error);
@@ -3683,6 +3683,14 @@ async function cargarConfigClubSupabase(){
     if(c.hero_tagline)CLUB_HERO_TAGLINE=c.hero_tagline;
     if(c.og_image_url)CLUB_OG_IMAGE_URL=c.og_image_url;
     if(Array.isArray(c.zonas_entrega)&&c.zonas_entrega.length)METRO=c.zonas_entrega;
+    // Encargado del club (lo define el super admin en Clubes > "Encargado interclubes"; cambia cuando rota)
+    if(c.encargado_nombre)CLUB_ENCARGADO=c.encargado_nombre;
+    if(c.encargado_jugador_id){
+      try{
+        var re=await window.supabaseClient.from('jugadores').select('nombre').eq('id',c.encargado_jugador_id).maybeSingle();
+        if(re&&re.data&&re.data.nombre)CLUB_ENCARGADO=re.data.nombre;
+      }catch(e2){console.warn('encargado del club',e2);}
+    }
 
     aplicarBrandingClub(c.tema||null,c.albumes_galeria||null);
   }catch(err){
@@ -5238,6 +5246,7 @@ async function handleAvatarFile(tipo,nombre,jugadorId,inputEl){
 // clubes.nombre en Supabase; cargarConfigClubSupabase() lo sobreescribe
 // apenas responde la base (ver Fase 2). Si el club cambia de nombre, el
 // unico lugar que hay que tocar es la fila en la tabla "clubes".
+var CLUB_ENCARGADO=""; // encargado del club (se carga desde la tabla clubes)
 var CLUB_JUGADOR=(window.CLUB_SLUG_INICIAL&&window.CLUB_SLUG_INICIAL!=='quilicura')?"Club de Tenis":"Club de Tenis Estadio Quilicura";
 
 // Ficha tecnica opcional por jugador: nivel, mano dominante, superficie
@@ -5962,6 +5971,7 @@ async function _showProfileImpl(nombre,scroll,fondo){
     +"<div class=\"pinfocol\"><span class=\"pinfoicwrap\"><span class=\"pinfoic\">"+icBuilding+"</span></span><div><div class=\"pinfolbl\">Club actual</div><div class=\"pinfoval\">"+CLUB_JUGADOR+"</div></div></div>"
     +(p.encargado?"<div class=\"pinfodiv\"></div><div class=\"pinfocol\"><span class=\"pinfoicwrap\"><span class=\"pinfoic\">"+icPerson+"</span></span><div><div class=\"pinfolbl\">Encargado</div><div class=\"pinfoval\">"+esc(p.encargado)+"</div></div></div>":"")
     +"</div>"
+    +(CLUB_ENCARGADO?"<div class=\"pinfrow\" style=\"margin-top:10px\"><div class=\"pinfocol\"><span class=\"pinfoicwrap\"><span class=\"pinfoic\">"+icPerson+"</span></span><div><div class=\"pinfolbl\">Encargado del club</div><div class=\"pinfoval\">"+esc(CLUB_ENCARGADO)+"</div></div></div></div>":"")
     +(p.linkCancha?"<div class=\"pinfocancha\"><a class=\"pcanchalink\" href=\""+esc(p.linkCancha)+"\" target=\"_blank\" rel=\"noopener\">"+icPin+" Ver cancha</a></div>":"")
     +"</div>";
   var pccHtml=
