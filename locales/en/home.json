@@ -32,6 +32,11 @@
         "title": "Clubs",
         "description": "Each club with its own ladder and tournaments.",
         "modalBody": "Each club has its own independent space within ChileTenis PRO, with its ladder, tournaments and player community. ChileTenis Pro is not a club: it is the service that digitizes each club's ladder and stats."
+      },
+      "interclubs": {
+        "title": "Inter-club",
+        "description": "Meet other clubs and arrange matches.",
+        "modalBody": "Designed so that clubs in the region get to know each other and each club's managers can arrange matches between them. As you browse the platform you will see that each club's managers appear on the profiles: you can challenge them, and the chat that opens gives you direct communication."
       }
     },
     "sections": {
