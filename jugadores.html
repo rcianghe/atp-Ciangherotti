@@ -386,7 +386,8 @@ async function cargar(){
       .select('id,nombre,serie,avatar_url,bandera_iso,club_id,modalidad,run_ranking,run_actualizado,clubes(nombre,slug),fichas_tecnicas(nivel,mano,golpe,superficie,disponible,disponibilidad_desafios)')
       .eq('activo',true).eq('estado','Activo').eq('es_invitado',false).eq('oculto_en_portal',false)
       .order('nombre').limit(1000);
-    ALL=r.error?[]:(r.data||[]);
+    if(r.error)console.warn('jugadores',r.error);
+    ALL=r.error?[]:(r.data||[]);LOADED=true;LOADERR=!!r.error;
   }catch(e){console.warn(e);ALL=[];}
   try{
     var a=await sb.from('titulos').select('jugador_id,serie,temporada,periodo').order('temporada',{ascending:false}).limit(2000);
@@ -426,6 +427,7 @@ async function sesion(){
     }
   }catch(e){console.warn(e);}
 }
+var LOADED=false,LOADERR=false;
 var ENC={}; // jugador_id -> [nombres de club que administra]
 function encTxt(j){var c=ENC[j.id];return c&&c.length?c.join(' · '):'';}
 function armarFiltros(){
@@ -454,7 +456,7 @@ function pintar(){
   lista.sort(function(a,b){return (ENC[b.id]?1:0)-(ENC[a.id]?1:0);});
   document.getElementById('count').innerHTML='<b>'+lista.length+'</b> '+t(lista.length===1?'one':'many');
   var g=document.getElementById('grid');
-  if(!lista.length){g.innerHTML='<div class="empty">'+esc(ALL.length?t('nomatch'):t('loading'))+'</div>';document.getElementById('more').hidden=true;return;}
+  if(!lista.length){g.innerHTML='<div class="empty">'+esc(ALL.length?t('nomatch'):(LOADED?t(LOADERR?'noconn':'nomatch'):t('loading')))+'</div>';document.getElementById('more').hidden=true;return;}
   g.innerHTML=lista.slice(0,shown).map(function(j){
     var f=ficha(j),n=nivelN(f),m=modOf(j),nt=(TIT[j.id]||[]).length,bp=mejorPos(j.id);
     var chips=(ENC[j.id]?'<span class="chip gold">★ '+esc(t('encChip'))+'</span>':'')
