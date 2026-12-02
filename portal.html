@@ -219,7 +219,7 @@ section{padding:3px 0}
    FRANJA DE 5 FUNCIONALIDADES
    ============================================================ */
 .feature-band{position:relative;z-index:2;background:var(--bg-1);border-bottom:1px solid var(--line);padding:3px 0}
-.feature-strip{display:grid;grid-template-columns:repeat(5,1fr)}
+.feature-strip{display:grid;grid-template-columns:repeat(6,1fr)}
 .feature-item{position:relative;display:flex;flex-direction:column;padding:4px 12px;margin:-4px 0;text-align:left;background:none;border:none;border-radius:10px;color:inherit;font:inherit;cursor:pointer;transition:background .15s ease}
 .feature-item:hover{background:rgba(255,255,255,.04)}
 .feature-item:not(:first-child)::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--line)}
@@ -853,6 +853,11 @@ section[id]{scroll-margin-top:64px}
           <div class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.4-5 5.5-5s5.500 2 5.500 5"/><path d="M1.5 18c0-2.200 1.500-3.600 3.500-3.800M22.500 18c0-2.200-1.500-3.600-3.500-3.800"/></svg></div>
           <div class="feature-title" data-i18n="home.features.clubs.title">Clubes</div>
           <div class="feature-desc" data-i18n="home.features.clubs.description">Cada club con su propia identidad.</div>
+        </button>
+        <button type="button" class="feature-item" data-feature="interclubs" aria-haspopup="dialog">
+          <div class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></div>
+          <div class="feature-title" data-i18n="home.features.interclubs.title">Interclubes</div>
+          <div class="feature-desc" data-i18n="home.features.interclubs.description">Conoce otros clubes y coordina encuentros.</div>
         </button>
       </div>
     </div>
