@@ -32,6 +32,11 @@
         "title": "Clubes",
         "description": "Cada club con su propia escalerilla y torneos.",
         "modalBody": "Cada club tiene su propio espacio independiente dentro de ChileTenis PRO, con su escalerilla, sus torneos y su comunidad de jugadores. ChileTenis Pro no es un club: es el servicio que digitaliza la escalerilla y las estadísticas de cada club."
+      },
+      "interclubs": {
+        "title": "Interclubes",
+        "description": "Conoce otros clubes y coordina encuentros.",
+        "modalBody": "Pensado para que los clubes de la región se conozcan y los encargados de cada club coordinen sus encuentros. Al navegar por la plataforma verás que en los perfiles aparecen los encargados de cada club: puedes desafiarlos, y el chat que se abre sirve para tener una comunicación directa."
       }
     },
     "sections": {
