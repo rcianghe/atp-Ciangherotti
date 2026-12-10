@@ -2896,7 +2896,7 @@ function calcularCierre(d){
       mis.forEach(r=>{
         const gane = r.ganador_id===j.id;
         const esWO = r.tipo==='W.O.'||r.tipo==='Doble W.O.';
-        if(esWO||r.estado_partido==='w_o'||r.estado_partido==='doble_w_o') wo++;
+        if((esWO||r.estado_partido==='w_o'||r.estado_partido==='doble_w_o') && !gane) wo++; // solo lo perdido por W.O. anula el bono 150
         const sets = esWO?0:cNumSets(r);
         if(gane){
           pg++;
