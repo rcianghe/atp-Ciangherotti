@@ -2771,8 +2771,8 @@ function calcularRanking(jugadores,resultados,fixtureSize){
       ordenados.forEach(function(r){
         var gane=r.ganador===nombre;
         var esWO=r.tipo==='W.O.'||r.tipo==='Doble W.O.';
-        // Para el bono "todos jugados" cualquier W.O. (ganado, perdido o doble) cuenta como no jugado en cancha.
-        if(esWO||r.estadoPartido==='w_o'||r.estadoPartido==='doble_w_o')woCount++;
+        // Bono "todos jugados": solo lo anula haber PERDIDO un partido por W.O. (o doble W.O.). Ganar por W.O. no lo anula.
+        if((esWO||r.estadoPartido==='w_o'||r.estadoPartido==='doble_w_o')&&!gane)woCount++;
         var sets=esWO?0:numSets(r);
         if(gane){
           pg++;racha++;
@@ -2790,7 +2790,7 @@ function calcularRanking(jugadores,resultados,fixtureSize){
       if(!esRetirado&&totalPartidosTemporada>0){
         // 500: gana todos los partidos del fixture (los ganados por W.O. cuentan).
         if(pj===totalPartidosTemporada&&pg===totalPartidosTemporada)bonos+=PUNTOS.bonoTodosGanados;
-        // 150: juega todos los partidos del fixture en cancha; con un solo W.O. se anula.
+        // 150: completa todos los partidos del fixture sin haber perdido ninguno por W.O. (ganar por W.O. no lo anula).
         if(pj===totalPartidosTemporada&&woCount===0)bonos+=PUNTOS.bonoTodosJugados;
       }
       bonos+=bonoBagel;
