@@ -631,6 +631,22 @@ async function guardarResultado(partidoId,jugador1Id,jugador2Id){
   var ganadorSel=document.getElementById('gan-'+partidoId).value;
   if(!ganadorSel){setMsg('err','Selecciona quien gano el partido.');return;}
   if(!wo&&!s1){setMsg('err','Ingresa al menos el primer set, o marca W.O.');return;}
+  // Control de orden de los sets: se anotan SIEMPRE con el puntaje del jugador 1 primero
+  // (el de arriba en el partido). Si los sets indican que ganó el otro, avisamos antes de guardar.
+  if(!wo&&!retirado){
+    var pt=partidos.filter(function(x){return x.id===partidoId;})[0];
+    if(pt&&pt.jugador1_id&&pt.jugador2_id){
+      var g1=0,g2=0;
+      [s1,s2,s3].forEach(function(x){var m=/^(\d+)\s*-\s*(\d+)/.exec(x||'');if(!m)return;var a=+m[1],b=+m[2];if(a>b)g1++;else if(b>a)g2++;});
+      var implicado=g1>g2?pt.jugador1_id:(g2>g1?pt.jugador2_id:null);
+      if(implicado&&implicado!==ganadorSel){
+        var inv=function(x){var m=/^(\d+)\s*-\s*(\d+)(.*)$/.exec(x||'');return m?m[2]+'-'+m[1]+m[3]:x;};
+        if(confirm('Los sets estan anotados con '+nombreDe(pt.jugador1_id)+' primero, y con ese orden el ganador seria '+nombreDe(implicado)+', pero elegiste a '+nombreDe(ganadorSel)+'.\n\nAceptar: invertir los sets automaticamente ('+[s1,s2,s3].filter(Boolean).map(inv).join(' ')+').\nCancelar: volver a revisar.')){
+          s1=inv(s1);s2=inv(s2);s3=inv(s3);
+        }else return;
+      }
+    }
+  }
   guardando=true;render();
   var res=await window.supabaseClient.rpc('registrar_resultado_partido',{
     p_partido_id:partidoId,p_ganador_id:ganadorSel,
@@ -1189,6 +1205,7 @@ function renderMatchAdmin(p,esFinal){
       +'<select id="gan-'+p.id+'"><option value="">Ganador...</option>'
       +'<option value="'+esc(j1)+'">'+esc(nombreDe(j1))+'</option>'
       +'<option value="'+esc(j2)+'">'+esc(nombreDe(j2))+'</option></select>'
+      +'<div class="sub" style="flex-basis:100%;margin:0">Sets: primero los juegos de <b>'+esc(nombreDe(j1))+'</b> y luego los de <b>'+esc(nombreDe(j2))+'</b> (ej: si gana '+esc(nombreDe(j2))+' 6-0 6-0, anota 0-6 0-6).</div>'
       +'<input type="text" id="s1-'+p.id+'" placeholder="Set 1 (6-4)">'
       +'<input type="text" id="s2-'+p.id+'" placeholder="Set 2">'
       +'<input type="text" id="s3-'+p.id+'" placeholder="Set 3 (opcional)">'
