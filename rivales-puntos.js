@@ -364,6 +364,13 @@ function rpConstruirResultadosTorneo() {
   var vis = (typeof torneoVisiblePorTipo !== 'undefined') ? torneoVisiblePorTipo : null;
   var jugadoresById = (typeof normalizarJugadoresById === 'function') ? normalizarJugadoresById(DATA.players || []) : {};
   function ddmmyyyy(f) { var p = String(f || '').split('-'); return p.length === 3 && p[0].length === 4 ? (p[2] + '-' + p[1] + '-' + p[0]) : (f || ''); }
+  // torneo_partidos no guarda fecha: se usa el dia en que se registro el resultado (hora de Chile).
+  function fechaPartido(p) {
+    if (p.fecha) return ddmmyyyy(p.fecha);
+    var t = Date.parse(p.updated_at || p.created_at || '');
+    if (!t) return '';
+    try { return ddmmyyyy(new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' })); } catch (e) { return ''; }
+  }
   Object.keys(porTipo).forEach(function (tipo) {
     if (vis && vis[tipo] === false) return;
     Object.keys(porTipo[tipo] || {}).forEach(function (key) {
@@ -376,7 +383,7 @@ function rpConstruirResultadosTorneo() {
           var ts = Date.parse(p.updated_at || p.created_at || '') || 0;
           if (typeof normalizarMatchDesdeTorneoPartido === 'function') {
             var card = normalizarMatchDesdeTorneoPartido(p, jugadoresById, { torneoNombre: nombreTorneo });
-            card.fecha = ddmmyyyy(p.fecha);
+            card.fecha = fechaPartido(p);
             card.estado = card.estado === 'programado' ? 'finalizado' : card.estado;
             card._ts = ts;
             tarjetas.push(card);
@@ -387,7 +394,7 @@ function rpConstruirResultadosTorneo() {
             var a = String(x).split('-'); return (j1gana || a.length !== 2) ? x : (a[1] + '-' + a[0]);
           });
           filas.push({
-            fecha: ddmmyyyy(p.fecha), ganador: j1gana ? m.j1Nombre : m.j2Nombre, perdedor: j1gana ? m.j2Nombre : m.j1Nombre,
+            fecha: fechaPartido(p), ganador: j1gana ? m.j1Nombre : m.j2Nombre, perdedor: j1gana ? m.j2Nombre : m.j1Nombre,
             score: wo ? 'W.O.' : sets.join(' '), torneo: true, torneoNombre: nombreTorneo, _ts: ts
           });
         });
