@@ -1584,7 +1584,7 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
-<script src="rivales-puntos.js?v=5"></script>
+<script src="rivales-puntos.js?v=6"></script>
 <script>
   var SUPABASE_URL = 'https://hjqzpxsqdbjcidmlvgkv.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqcXpweHNxZGJqY2lkbWx2Z2t2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMjU0NzIsImV4cCI6MjEwMTcwMTQ3Mn0.MNPwvAMtxFTWr-7ONIevrFDe7hC2Bd7z-dsm9H8zWIo';
@@ -5141,8 +5141,9 @@ async function _getTitulosRed(nombre){
 
 function getRivalStats(nombre){
   var stats={};
-  for(var i=0;i<DATA.results.length;i++){
-    var r=DATA.results[i];
+  var _todos=DATA.results.concat(DATA.resultsTorneo||[]);
+  for(var i=0;i<_todos.length;i++){
+    var r=_todos[i];
     if(r.ganador===nombre){
       if(!stats[r.perdedor])stats[r.perdedor]={w:0,l:0};
       stats[r.perdedor].w++;
@@ -6394,6 +6395,12 @@ async function calcH2H(){
     if((r.ganador===p1&&r.perdedor===p2)||(r.ganador===p2&&r.perdedor===p1))ml.push(r);
     else if(r.dobleWO&&((r.jugador1===p1&&r.jugador2===p2)||(r.jugador1===p2&&r.jugador2===p1)))ml.push(r);
   }
+  // Partidos de torneo (visibles) entre los dos jugadores tambien cuentan en el historial.
+  (DATA.resultsTorneo||[]).forEach(function(r){
+    if((r.ganador===p1&&r.perdedor===p2)||(r.ganador===p2&&r.perdedor===p1))ml.push(r);
+  });
+  var _kf=function(r){return r._ts||(r.fecha?parseFechaDDMMYYYY(r.fecha):0)||0;};
+  ml=ml.map(function(r,i){return {r:r,i:i};}).sort(function(a,b){return (_kf(b.r)-_kf(a.r))||(a.i-b.i);}).map(function(x){return x.r;});
   var w1=0,w2=0;
   for(var i=0;i<ml.length;i++){if(ml[i].ganador===p1)w1++;else if(ml[i].ganador===p2)w2++;}
   var s1=serieIds()[0],s2=serieIds()[0];
@@ -6413,7 +6420,7 @@ async function calcH2H(){
       continue;
     }
     var lw=r.ganador===p1;
-    rH+="<div class=\"h2hmr\"><span class=\"h2hwi\">"+(lw?"🏆":"")+"</span><span class=\"h2hms\">"+esc(r.score)+"</span><span class=\"h2hwi\" style=\"text-align:right\">"+(lw?"":"🏆")+"</span><span class=\"h2hmd\">"+esc(r.fecha)+"</span></div>";
+    rH+="<div class=\"h2hmr\"><span class=\"h2hwi\">"+(lw?"🏆":"")+"</span><span class=\"h2hms\">"+esc(r.score)+(r.torneo?" <span style=\"font-size:.58rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--am)\">"+esc(r.torneoNombre||"Torneo")+"</span>":"")+"</span><span class=\"h2hwi\" style=\"text-align:right\">"+(lw?"":"🏆")+"</span><span class=\"h2hmd\">"+esc(r.fecha)+"</span></div>";
   }
   if(!rH)rH="<p style=\"text-align:center;color:var(--gl);padding:1rem\">Sin partidos entre estos jugadores</p>";
   con.innerHTML="<div class=\"h2hsb\"><div class=\"h2ht\">"
