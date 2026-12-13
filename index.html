@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://platform.twitter.com https://telegram.org https://www.instagram.com https://www.tiktok.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://hjqzpxsqdbjcidmlvgkv.supabase.co wss://hjqzpxsqdbjcidmlvgkv.supabase.co https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.telegram.org; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎾</text></svg>">
 <title>Club de Tenis Estadio Quilicura 2026</title>
@@ -2539,6 +2540,8 @@ function esc(s){
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
+// URL de imagen segura: solo https (evita javascript:, data: y caracteres que rompan el atributo).
+function urlSeg(u){u=String(u==null?'':u).trim();return /^https:\/\/[^\s"'<>`]+$/i.test(u)?u:'';}
 function jsAttr(s){
   return esc(String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"));
 }
@@ -3131,7 +3134,7 @@ async function cargarJugadoresYResultadosSupabase(){
       return;
     }
     var jugadoresRaw=jugRes.data.map(function(i){
-      return {id:i.jugadores.id,nombre:i.jugadores.nombre,serie:i.serie,estado:i.jugadores.estado||'Activo',encargado:i.jugadores.encargado||'',linkCancha:i.jugadores.link_cancha||'',avatarUrl:i.jugadores.avatar_url||'',fotoCuerpoUrl:i.jugadores.foto_cuerpo_url||'',pais:i.jugadores.pais||'',banderaIso:i.jugadores.bandera_iso||'',pausado:!!i.jugadores.pausado};
+      return {id:i.jugadores.id,nombre:i.jugadores.nombre,serie:i.serie,estado:i.jugadores.estado||'Activo',encargado:i.jugadores.encargado||'',linkCancha:i.jugadores.link_cancha||'',avatarUrl:urlSeg(i.jugadores.avatar_url)||'',fotoCuerpoUrl:urlSeg(i.jugadores.foto_cuerpo_url)||'',pais:i.jugadores.pais||'',banderaIso:i.jugadores.bandera_iso||'',pausado:!!i.jugadores.pausado};
     });
     var idANombre={};
     jugadoresRaw.forEach(function(j){idANombre[j.id]=j.nombre;});
@@ -4467,7 +4470,7 @@ function rRanking(){
     var iniP="";var partesP=p.nombre.split(" ");for(var k=0;k<partesP.length&&iniP.length<2;k++){if(partesP[k])iniP+=partesP[k][0];}
     iniP=iniP.toUpperCase();
     var fotoH=p.avatarUrl
-      ?"<img class=\"rfoto\" src=\""+p.avatarUrl+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','rfoto-i','"+jsAttr(p.nombre)+"')\">"
+      ?"<img class=\"rfoto\" src=\""+esc(p.avatarUrl)+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','rfoto-i','"+jsAttr(p.nombre)+"')\">"
       :"<div class=\"rfoto-i\""+styleIniciales(p.nombre)+">"+esc(iniP)+"</div>";
     var banderaMini=(p.banderaIso&&typeof mrcBanderaEmoji==='function')
       ?"<span style=\"margin-right:.3rem\" title=\""+esc(p.pais||'')+"\">"+mrcBanderaEmoji(p.banderaIso)+"</span>"
@@ -4502,7 +4505,7 @@ function rRanking(){
 
     // --- tarjeta (mobile) ---
     var fotoCardH=p.avatarUrl
-      ?"<img class=\"rcard-avatar\" src=\""+p.avatarUrl+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','rcard-avatar-i','"+jsAttr(p.nombre)+"')\">"
+      ?"<img class=\"rcard-avatar\" src=\""+esc(p.avatarUrl)+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','rcard-avatar-i','"+jsAttr(p.nombre)+"')\">"
       :"<div class=\"rcard-avatar-i\""+styleIniciales(p.nombre)+">"+esc(iniP)+"</div>";
     hc+="<div class=\"rcard "+claseSerie+(esMio?" miFila":"")+(p.retirado?" retirado":"")+"\" tabindex=\"0\" role=\"button\" aria-label=\"Ver perfil de "+esc(p.nombre)+", puesto "+pos+", "+p.pts+" puntos\" onclick=\""+clickCmd+"\" onkeydown=\""+kbActivate(clickCmd)+"\">"
       +"<div class=\"rcard-pos "+pc+"\">"+pos+"</div>"
@@ -4578,7 +4581,7 @@ function rPodio(){
     var iniP="";var partesP=p.nombre.split(" ");for(var k=0;k<partesP.length&&iniP.length<2;k++){if(partesP[k])iniP+=partesP[k][0];}
     iniP=iniP.toUpperCase();
     var avatarH=p.avatarUrl
-      ?"<img class=\"podio-avatar\" src=\""+p.avatarUrl+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','podio-avatar-i','"+jsAttr(p.nombre)+"')\">"
+      ?"<img class=\"podio-avatar\" src=\""+esc(p.avatarUrl)+"\" alt=\"\" onerror=\"imgSwapInitials(this,'"+jsAttr(iniP)+"','podio-avatar-i','"+jsAttr(p.nombre)+"')\">"
       :"<div class=\"podio-avatar-i\""+styleIniciales(p.nombre)+">"+esc(iniP)+"</div>";
     var clickCmd="showProfile('"+jsAttr(p.nombre)+"');document.getElementById('perfil').scrollIntoView({behavior:'smooth'});";
     var glow=serieColor(p.serie);
@@ -4665,7 +4668,7 @@ function exportarRankingImagen(){
     var esCampeon=idx===0,tam=esCampeon?100:78;
     var iniP=inicialesDe(p.nombre);
     var avatarH=p.avatarUrl
-      ?'<img src="'+p.avatarUrl+'" crossorigin="anonymous" onerror="this.style.display=\'none\'" style="width:'+tam+'px;height:'+tam+'px;border-radius:50%;object-fit:cover;border:4px solid '+coloresBorde[idx]+'">'
+      ?'<img src="'+esc(p.avatarUrl)+'" crossorigin="anonymous" onerror="this.style.display=\'none\'" style="width:'+tam+'px;height:'+tam+'px;border-radius:50%;object-fit:cover;border:4px solid '+coloresBorde[idx]+'">'
       :'<div style="width:'+tam+'px;height:'+tam+'px;border-radius:50%;border:4px solid '+coloresBorde[idx]+';background:#3a3a3a;display:flex;align-items:center;justify-content:center;font-family:\'Bebas Neue\',sans-serif;color:#f5f5f0;font-size:'+Math.round(tam*.36)+'px">'+esc(iniP)+'</div>';
     podioH+='<div style="display:flex;flex-direction:column;align-items:center;width:130px">'
       +'<div style="font-size:22px;margin-bottom:4px">'+medallas[idx]+'</div>'+avatarH
@@ -4690,9 +4693,9 @@ function exportarRankingImagen(){
   var wrap=document.createElement('div');
   wrap.style.cssText='background:#0e0e0e;padding:28px 26px;width:820px;font-family:Barlow,Arial,sans-serif;box-sizing:border-box';
   wrap.innerHTML='<div style="text-align:center;margin-bottom:20px">'
-    +'<img src="'+CLUB_LOGO_URL+'" crossorigin="anonymous" style="width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:8px">'
+    +'<img src="'+esc(urlSeg(CLUB_LOGO_URL))+'" crossorigin="anonymous" style="width:56px;height:56px;border-radius:50%;object-fit:cover;margin-bottom:8px">'
     +'<div style="font-family:\'Bebas Neue\',sans-serif;color:#5BBF2A;font-size:12px;letter-spacing:3px;text-transform:uppercase">'+esc(CLUB_NOMBRE)+'</div>'
-    +'<div style="font-family:\'Bebas Neue\',sans-serif;color:#f5f5f0;font-size:34px;letter-spacing:2px;line-height:1.1">'+titulo+'</div>'
+    +'<div style="font-family:\'Bebas Neue\',sans-serif;color:#f5f5f0;font-size:34px;letter-spacing:2px;line-height:1.1">'+esc(titulo)+'</div>'
     +'<div style="font-family:\'Barlow Condensed\',Arial,sans-serif;color:#9a9a9a;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:2px">Actualizado el '+fechaHoy+'</div>'
     +'</div>'+podioH+listaH
     +'<div style="text-align:center;margin-top:22px;font-family:\'Barlow Condensed\',Arial,sans-serif;color:#5a5a5a;font-size:10px;letter-spacing:1px">rcianghe.github.io</div>';
@@ -5944,11 +5947,11 @@ async function _showProfileImpl(nombre,scroll,fondo){
     sparkH="<div class=\"sparkwrap\"><div class=\"rmt\">Evolucion de puntos"+deltaTxt+"</div>"+sparklineSVG(evolucion,300,56)+"</div>";
   }
   var avatarH="<div class=\"pavwrap\">"+(p.avatarUrl
-    ?"<div class=\"pav foto\"><img src=\""+p.avatarUrl+"\" alt=\""+esc(nombre)+"\" onerror=\"pavImgFallback(this,'"+jsAttr(ini)+"','"+jsAttr(nombre)+"')\"></div>"
+    ?"<div class=\"pav foto\"><img src=\""+esc(p.avatarUrl)+"\" alt=\""+esc(nombre)+"\" onerror=\"pavImgFallback(this,'"+jsAttr(ini)+"','"+jsAttr(nombre)+"')\"></div>"
     :"<div class=\"pav\""+styleIniciales(nombre)+">"+esc(ini)+"</div>")
     +"<div class=\"pavrank\">#"+rp+"</div></div>";
   var heroFigH=p.fotoCuerpoUrl
-    ?"<img class=\"herofig\" src=\""+p.fotoCuerpoUrl+"\" alt=\"\" onerror=\"this.style.display='none'\">"
+    ?"<img class=\"herofig\" src=\""+esc(p.fotoCuerpoUrl)+"\" alt=\"\" onerror=\"this.style.display='none'\">"
     :"";
   var tieneFigura=!!p.fotoCuerpoUrl;
   var dispFicha=getFicha(p.nombre).disponible;
@@ -6485,9 +6488,9 @@ function rStore(){
     var bH=p.badge?"<span class=\"pbdg bdg-"+p.badge+"\">"+bL[p.badge]+"</span>":"";
     var dis=st==="out"?"disabled":"";
     var txt=st==="out"?"Sin stock":"+ Agregar";
-    var mediaH=p.img?"<img src=\""+p.img+"\" alt=\""+p.nombre+"\" style=\"width:100%;height:100%;object-fit:cover\">":"<span style=\"font-size:3.6rem\">"+(p.emoji||"🎾")+"</span>";
+    var mediaH=p.img?"<img src=\""+esc(urlSeg(p.img))+"\" alt=\""+esc(p.nombre)+"\" style=\"width:100%;height:100%;object-fit:cover\">":"<span style=\"font-size:3.6rem\">"+(p.emoji||"🎾")+"</span>";
     h+="<div class=\"pc\"><div class=\"pi\">"+bH+"<span class=\"pstk "+st+"\">"+sL[st]+"</span>"+mediaH+"</div>";
-    h+="<div class=\"pbd\"><div class=\"pcat\">"+(cL[p.cat]||p.cat)+"</div><div class=\"pnm\">"+p.nombre+"</div><div class=\"pdc\">"+p.desc+"</div>";
+    h+="<div class=\"pbd\"><div class=\"pcat\">"+(cL[p.cat]||p.cat)+"</div><div class=\"pnm\">"+esc(p.nombre)+"</div><div class=\"pdc\">"+esc(p.desc)+"</div>";
     h+="</div>";
     h+="<div class=\"pft\"><div><div class=\"ppr\">$"+p.precio.toLocaleString("es-CL")+"</div><span class=\"pprs\">c/u</span></div>";
     h+="<button class=\"bac\" onclick=\"addToCart("+p.id+")\" "+dis+">"+txt+"</button></div></div>";
@@ -6537,9 +6540,9 @@ function rCartModal(){
   var h="";
   for(var i=0;i<cart.length;i++){
     var it=cart[i];
-    var ciiH=it.img?"<img src=\""+it.img+"\" alt=\""+it.nombre+"\" style=\"width:100%;height:100%;object-fit:cover;border-radius:6px\">":(it.emoji||"🎾");
+    var ciiH=it.img?"<img src=\""+esc(urlSeg(it.img))+"\" alt=\""+esc(it.nombre)+"\" style=\"width:100%;height:100%;object-fit:cover;border-radius:6px\">":(it.emoji||"🎾");
     h+="<div class=\"ci\"><span class=\"cii\">"+ciiH+"</span>";
-    h+="<div class=\"cin\"><div class=\"cinm\">"+it.nombre+"</div><div class=\"cins\">$"+it.precio.toLocaleString("es-CL")+" c/u</div></div>";
+    h+="<div class=\"cin\"><div class=\"cinm\">"+esc(it.nombre)+"</div><div class=\"cins\">$"+it.precio.toLocaleString("es-CL")+" c/u</div></div>";
     h+="<div class=\"ciq\"><button class=\"qb\" onclick=\"changeQty("+it.id+",-1)\">-</button><span class=\"qn\">"+it.qty+"</span><button class=\"qb\" onclick=\"changeQty("+it.id+",1)\">+</button></div>";
     h+="<div class=\"cip\">$"+(it.qty*it.precio).toLocaleString("es-CL")+"</div></div>";
   }
