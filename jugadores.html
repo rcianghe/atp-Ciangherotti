@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://hjqzpxsqdbjcidmlvgkv.supabase.co wss://hjqzpxsqdbjcidmlvgkv.supabase.co https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Jugadores — ChileTenis PRO</title>
 <meta name="description" content="Encuentra rivales para entrenar: conoce el nivel, la mano, la superficie, los títulos y la disponibilidad de los jugadores de ChileTenis PRO.">
@@ -195,6 +196,7 @@ footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;font-famil
 
 @media(max-width:860px){.controls{grid-template-columns:1fr 1fr}.controls .q,#fMod,.controls .chk{grid-column:1/-1}}
 @media(max-width:520px){.hud b{font-size:22px}.sg{font-size:9px}.dgrid{grid-template-columns:1fr}.top .btn-lime{display:none}.brand{display:none}}
+.cenc{margin-top:5px;font-size:12.5px;color:var(--ink-dim)}.cenc b{color:var(--gold);font-weight:600}
 .encb{margin:12px 0;padding:10px 12px;border:1px solid rgba(255,200,60,.5);background:rgba(255,200,60,.08);display:grid;gap:3px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 .encb b{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ffc83c}
 .encb span{font-family:var(--display);font-weight:700;font-size:15px}
@@ -277,7 +279,7 @@ es:{
  hPlayers:'Jugadores',hAvail:'Disponibles',hTitles:'Títulos',search:'Buscar por nombre…',
  allLevels:'Todos los niveles',allSeries:'Todas las series',allMods:'Toda modalidad',
  mClub:'Escalerilla de club',mPro:'Escalerilla ChileTenis Pro',mAm:'Amistosos · sin club',
- onlyAvail:'Solo disponibles',onlyEnc:'Solo encargados de club',encChip:'Encargado de club',encNote:'Puedes desafiarlo y coordinar encuentros entre clubes por el chat directo.',more:'Ver más jugadores',
+ onlyAvail:'Solo disponibles',onlyEnc:'Solo encargados de club',encChip:'Encargado de club',clubMgr:'Encargado del club',encNote:'Puedes desafiarlo y coordinar encuentros entre clubes por el chat directo.',more:'Ver más jugadores',
  ctaT:'¿No tienes club ni escalerilla?',
  ctaP:'Crea tu perfil de amistosos y aparece en esta lista para que otros jugadores te encuentren. Membresía de $5.000 al mes, solo partidos amistosos.',
  ctaB:'Crear mi perfil de amistosos',foot:'ChileTenis PRO · Escalerillas y torneos de tenis',
@@ -312,7 +314,7 @@ en:{
  hPlayers:'Players',hAvail:'Available',hTitles:'Titles',search:'Search by name…',
  allLevels:'All levels',allSeries:'All series',allMods:'Any format',
  mClub:'Club ladder',mPro:'ChileTenis Pro ladder',mAm:'Friendlies · no club',
- onlyAvail:'Available only',onlyEnc:'Club managers only',encChip:'Club manager',encNote:'You can challenge them and arrange inter-club matches through the direct chat.',more:'Show more players',
+ onlyAvail:'Available only',onlyEnc:'Club managers only',encChip:'Club manager',clubMgr:'Club manager',encNote:'You can challenge them and arrange inter-club matches through the direct chat.',more:'Show more players',
  ctaT:'No club or ladder yet?',
  ctaP:'Create your friendlies profile and show up in this list so other players can find you. CLP 5,000 per month, friendly matches only.',
  ctaB:'Create my friendlies profile',foot:'ChileTenis PRO · Tennis ladders and tournaments',
@@ -396,8 +398,20 @@ async function cargar(){
     (b.data||[]).forEach(function(x){(POS[x.jugador_id]=POS[x.jugador_id]||[]).push(x);});
   }catch(e){console.warn(e);}
   try{
-    var ce=await sb.from('clubes').select('nombre,encargado_jugador_id').not('encargado_jugador_id','is',null);
-    (ce.data||[]).forEach(function(c){(ENC[c.encargado_jugador_id]=ENC[c.encargado_jugador_id]||[]).push(c.nombre);});
+    var ce=await sb.from('clubes').select('id,nombre,encargado_nombre,encargado_jugador_id');
+    var falta={};
+    (ce.data||[]).forEach(function(c){
+      if(c.encargado_jugador_id){(ENC[c.encargado_jugador_id]=ENC[c.encargado_jugador_id]||[]).push(c.nombre);
+        var jj=ALL.filter(function(x){return String(x.id)===String(c.encargado_jugador_id);})[0];
+        if(jj)CENC[c.id]=jj.nombre;else falta[c.id]=c.encargado_jugador_id;}
+      if(!CENC[c.id]&&!falta[c.id]&&c.encargado_nombre)CENC[c.id]=c.encargado_nombre;
+    });
+    var fids=Object.keys(falta).map(function(k){return falta[k];});
+    if(fids.length){
+      var nj=await sb.from('jugadores').select('id,nombre').in('id',fids);
+      (nj.data||[]).forEach(function(x){Object.keys(falta).forEach(function(cid){if(String(falta[cid])===String(x.id))CENC[cid]=x.nombre;});});
+      (ce.data||[]).forEach(function(c){if(!CENC[c.id]&&c.encargado_nombre)CENC[c.id]=c.encargado_nombre;});
+    }
   }catch(e){console.warn(e);}
   var ids={};ALL.forEach(function(j){ids[j.id]=1;});
   var totTit=0;Object.keys(TIT).forEach(function(id){if(ids[id])totTit+=TIT[id].length;});
@@ -428,6 +442,7 @@ async function sesion(){
   }catch(e){console.warn(e);}
 }
 var LOADED=false,LOADERR=false;
+var CENC={}; // club_id -> nombre del encargado del club
 var ENC={}; // jugador_id -> [nombres de club que administra]
 function encTxt(j){var c=ENC[j.id];return c&&c.length?c.join(' · '):'';}
 function armarFiltros(){
@@ -528,7 +543,7 @@ function abrir(id){
   document.getElementById('dossier').innerHTML=
     '<button class="x" type="button" id="xClose" aria-label="Cerrar">✕</button>'
     +'<div class="dtag">'+esc(t('dossier'))+'</div>'
-    +'<div class="dhead"><span class="ring">'+avatar(j)+'</span><div style="min-width:0"><div class="nm" id="dName"><span style="white-space:normal">'+esc(j.nombre)+'</span>'+bandera(j.bandera_iso)+'</div><div class="mod '+(modOf(j)==='pro'?'pro':(modOf(j)==='amistoso'?'am':''))+'">'+esc(modTxt(j))+'</div></div></div>'
+    +'<div class="dhead"><span class="ring">'+avatar(j)+'</span><div style="min-width:0"><div class="nm" id="dName"><span style="white-space:normal">'+esc(j.nombre)+'</span>'+bandera(j.bandera_iso)+'</div><div class="mod '+(modOf(j)==='pro'?'pro':(modOf(j)==='amistoso'?'am':''))+'">'+esc(modTxt(j))+'</div>'+(CENC[j.club_id]?'<div class="cenc">'+esc(t('clubMgr'))+': <b>'+esc(CENC[j.club_id])+'</b></div>':'')+'</div></div>'
     +(ENC[j.id]?'<div class="encb"><b>★ '+esc(t('encChip'))+'</b><span>'+esc(encTxt(j))+'</span><small>'+esc(t('encNote'))+'</small></div>':'')
     +'<div class="meter"><span class="lbl">'+esc(t('level'))+'</span><span class="segs">'+segs(n)+'</span><span class="val">'+esc(f.nivel?val(f.nivel):t('noSheet'))+'</span></div>'
     +'<div class="dgrid">'
