@@ -1,0 +1,89 @@
+# Revisión automática de seguridad y calidad.
+# Corre en cada subida de archivos, en cada Pull Request y una vez por semana.
+# Si algo falla, GitHub te avisa por correo y marca la subida con una X roja.
+name: Seguridad
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  chequeos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Chequeos de seguridad y calidad
+        run: |
+          cat > /tmp/chequeos.js <<'FIN_SCRIPT'
+          // Chequeos de seguridad y calidad que corren en GitHub en cada subida de archivos.
+          // Falla (código 1) si encuentra algo grave. No necesita instalar nada.
+          const fs = require('fs');
+          const paginas = ['index.html', 'portal.html', 'jugadores.html', 'canchas.html', 'admin-torneo.html', 'escalerilla-admin.html'];
+          let fallos = 0;
+          const falla = m => { console.log('❌ ' + m); fallos++; };
+          const ok = m => console.log('✅ ' + m);
+
+          // 1) Sintaxis del JavaScript dentro de cada página
+          for (const f of paginas) {
+            if (!fs.existsSync(f)) { falla(f + ': no existe'); continue; }
+            const h = fs.readFileSync(f, 'utf8');
+            const re = /<script([^>]*)>([\s\S]*?)<\/script>/g; let m, malos = 0;
+            while ((m = re.exec(h))) {
+              if (/\bsrc\s*=|ld\+json/.test(m[1])) continue;
+              try { new Function(m[2]); } catch (e) { malos++; falla(f + ': error de sintaxis en un script: ' + e.message); }
+            }
+            if (!malos) ok(f + ': sintaxis correcta');
+            // 2) Política de seguridad (CSP) presente
+            if (!/http-equiv="Content-Security-Policy"/.test(h)) falla(f + ': falta la política de seguridad (CSP)');
+          }
+
+          // 3) Archivos JavaScript sueltos
+          for (const f of ['rivales-puntos.js', 'generar-paginas-club.js', 'firebase-messaging-sw.js']) {
+            if (!fs.existsSync(f)) continue;
+            try { new Function(fs.readFileSync(f, 'utf8').replace(/^#!.*/, '')); ok(f + ': sintaxis correcta'); }
+            catch (e) { if (/import|export|require/.test(e.message)) ok(f + ': omitido (módulo)'); else falla(f + ': ' + e.message); }
+          }
+
+          // 4) Claves privadas: ninguna llave "service_role" ni claves secretas en el código
+          const revisar = [...paginas, 'rivales-puntos.js', 'generar-paginas-club.js', 'firebase-messaging-sw.js', 'match-result-card.js', 'streaksEngine.js'].filter(f => fs.existsSync(f));
+          const patrones = [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, /sk_live_[0-9a-zA-Z]{10,}/, /AKIA[0-9A-Z]{16}/, /xox[bap]-[0-9A-Za-z-]{10,}/, /ghp_[0-9A-Za-z]{30,}/];
+          for (const f of revisar) {
+            const t = fs.readFileSync(f, 'utf8');
+            for (const p of patrones) if (p.test(t)) falla(f + ': parece contener una clave privada (' + p + ')');
+            for (const j of t.match(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g) || []) {
+              try {
+                const pl = JSON.parse(Buffer.from(j.split('.')[1], 'base64').toString('utf8'));
+                if (pl.role && pl.role !== 'anon') falla(f + ': contiene una llave de Supabase con rol "' + pl.role + '" (solo se permite "anon")');
+              } catch (e) { /* no era un JWT */ }
+            }
+            if (/service_role/.test(t.replace(/['"`]\s*service_role\s*['"`]\s*\)/g, ''))) {
+              // Se permite mencionar el texto en comentarios, pero no usarlo como llave.
+              const lineas = t.split('\n').filter(l => /service_role/.test(l) && !/^\s*(\/\/|\*|\/\*|<!--)/.test(l));
+              if (lineas.length) falla(f + ': aparece "service_role" fuera de comentarios');
+            }
+          }
+          if (!fallos) ok('Sin claves privadas en el código');
+
+          // 5) Scripts externos: solo desde dominios aprobados
+          const permitidos = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'www.gstatic.com', 'platform.twitter.com', 'telegram.org', 'www.instagram.com', 'www.tiktok.com', 'connect.facebook.net'];
+          for (const f of paginas) {
+            const h = fs.readFileSync(f, 'utf8');
+            for (const m of h.matchAll(/<script[^>]+src="(https?:\/\/([^\/"]+)[^"]*)"/g)) {
+              if (!permitidos.includes(m[2])) falla(f + ': script externo de un dominio no aprobado: ' + m[1]);
+            }
+          }
+
+          console.log(fallos ? '\nSe encontraron ' + fallos + ' problema(s).' : '\nTodo en orden.');
+          process.exit(fallos ? 1 : 0);
+          FIN_SCRIPT
+          node /tmp/chequeos.js
