@@ -1,0 +1,76 @@
+# Agrega la firma de seguridad (SRI) a los scripts externos de las páginas.
+# Se ejecuta A MANO: pestaña Actions > "Firmar scripts externos" > Run workflow.
+# Si algo saliera mal, se deshace desde GitHub: Commits > el último > Revert.
+name: Firmar scripts externos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  firmar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Calcular y aplicar firmas
+        run: |
+          cat > /tmp/aplicar-sri.js <<'FIN_SCRIPT'
+          // Calcula la firma (SRI) de los scripts externos y la agrega a cada <script src="https://...">.
+          // Se puede correr de nuevo sin problema: si el script ya tiene firma, la actualiza.
+          // Solo toca scripts de dominios aprobados y con versión fija en la dirección.
+          const fs = require('fs'), https = require('https'), crypto = require('crypto');
+          const paginas = ['index.html', 'portal.html', 'jugadores.html', 'canchas.html', 'admin-torneo.html', 'escalerilla-admin.html'];
+          const dominios = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'www.gstatic.com'];
+
+          function aplicar(html, hashes) {
+            let cambios = 0;
+            const out = html.replace(/<script\b([^>]*?)\bsrc="(https:\/\/[^"]+)"([^>]*)>/g, (todo, antes, url, despues) => {
+              const h = hashes[url]; if (!h) return todo;
+              let resto = (antes + ' ' + despues).replace(/\s+integrity="[^"]*"/g, '').replace(/\s+crossorigin="[^"]*"/g, '').replace(/\s+/g, ' ').trim();
+              const nuevo = '<script src="' + url + '" integrity="' + h + '" crossorigin="anonymous"' + (resto ? ' ' + resto : '') + '>';
+              if (nuevo !== todo) cambios++;
+              return nuevo;
+            });
+            return { out, cambios };
+          }
+          function bajar(u) {
+            return new Promise((ok, no) => https.get(u, r => {
+              if (r.statusCode !== 200) return no(new Error(u + ' respondió ' + r.statusCode));
+              const c = []; r.on('data', d => c.push(d)); r.on('end', () => ok(Buffer.concat(c)));
+            }).on('error', no));
+          }
+          async function main() {
+            const urls = new Set();
+            for (const f of paginas) for (const m of fs.readFileSync(f, 'utf8').matchAll(/<script\b[^>]*?\bsrc="(https:\/\/([^\/"]+)[^"]*)"/g)) {
+              if (dominios.includes(m[2]) && /@\d|\/\d+\.\d+/.test(m[1])) urls.add(m[1]);
+            }
+            const hashes = {};
+            for (const u of urls) {
+              const b1 = await bajar(u), b2 = await bajar(u);
+              const h1 = 'sha384-' + crypto.createHash('sha384').update(b1).digest('base64');
+              const h2 = 'sha384-' + crypto.createHash('sha384').update(b2).digest('base64');
+              if (b1.length < 1000 || h1 !== h2) throw new Error('Contenido no confiable para ' + u);
+              hashes[u] = h1; console.log(u + '\n   ' + h1);
+            }
+            let total = 0;
+            for (const f of paginas) {
+              const r = aplicar(fs.readFileSync(f, 'utf8'), hashes);
+              if (r.cambios) { fs.writeFileSync(f, r.out); console.log(f + ': ' + r.cambios + ' script(s) firmados'); total += r.cambios; }
+            }
+            console.log(total ? 'Listo: ' + total + ' cambios.' : 'Sin cambios.');
+          }
+          if (require.main === module) main().catch(e => { console.error('ERROR:', e.message); process.exit(1); });
+          module.exports = { aplicar };
+          FIN_SCRIPT
+          node /tmp/aplicar-sri.js
+      - name: Guardar cambios
+        run: |
+          git config user.name "firmar-scripts"
+          git config user.email "firmar-scripts@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Agrega firmas SRI a scripts externos" && git push)
