@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#1d4ed8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. Reemplaza la copia
      que antes vivia inline en este mismo archivo. -->
@@ -1111,6 +1111,23 @@ const ENTITIES = {
       {key:'jugadores',label:'Jugador',render:v=>v?.nombre||'—'},
       {key:'token',label:'Token',render:v=>`<span class="hint" style="font-family:var(--mono)">${(v||'').slice(0,28)}…</span>`},
       {key:'updated_at',label:'Actualizado',render:v=>v?new Date(v).toLocaleString('es-CL'):'—'},
+    ], fields:[]},
+
+  auditoria_cambios:{ label:'Registro de cambios', group:'Sistema', table:'auditoria_cambios', pk:'id', clubFilter:'direct', clubFilterIncludeNull:true,
+    select:'id,creado_en,usuario_email,tabla,accion,registro_id,club_id,antes,despues', order:{col:'creado_en',asc:false},
+    searchCols:['usuario_email','tabla'], filterField:'tabla',
+    filterOptions:['resultados','torneo_partidos','admins','membresias','jugadores','clubes','titulos','posiciones_historicas','bonos_disponibilidad'],
+    noCreate:true, noEdit:true, noDelete:true,
+    columns:[
+      {key:'creado_en',label:'Fecha',render:v=>v?new Date(v).toLocaleString('es-CL',{timeZone:'America/Santiago'}):'—'},
+      {key:'usuario_email',label:'Quién',render:v=>v?bdEsc(v):'<span class="hint">Sistema / sin sesión</span>'},
+      {key:'tabla',label:'Qué',render:(v,r)=>`<span class="badge badge-gray">${bdEsc(v)}</span> <span class="hint">${({INSERT:'creó',UPDATE:'cambió',DELETE:'eliminó'})[r.accion]||bdEsc(r.accion)}</span>`},
+      {key:'despues',label:'Detalle',render:(v,r)=>{
+        const a=r.antes||{}, d=v||{}, ks=Object.keys(r.accion==='DELETE'?a:d).filter(k=>!['id','created_at','club_id'].includes(k)).slice(0,6);
+        const f=x=>x==null?'∅':bdEsc(typeof x==='object'?JSON.stringify(x):String(x)).slice(0,60);
+        if(!ks.length) return '<span class="hint">—</span>';
+        return ks.map(k=>r.accion==='UPDATE'?`<div><b>${bdEsc(k)}</b>: ${f(a[k])} → ${f(d[k])}</div>`:`<div><b>${bdEsc(k)}</b>: ${f(r.accion==='DELETE'?a[k]:d[k])}</div>`).join('');
+      }},
     ], fields:[]},
 
   organizaciones:{ label:'Organizaciones', group:'Plataforma', table:'organizaciones', pk:'id',
