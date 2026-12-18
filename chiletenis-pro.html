@@ -329,6 +329,7 @@ section{padding:4rem 1.5rem}
 .rcard-avatar-i{width:40px;height:40px;border-radius:50%;background:var(--gm);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--gl);flex-shrink:0}
 .rcard-main{flex:1;min-width:0}
 .rcard-name{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:.35rem}
+.rcard-nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.rcard-name>*:not(.rcard-nm){flex-shrink:0}
 .rcard-stats{display:flex;gap:.6rem;margin-top:.2rem;font-size:.68rem;color:var(--gl)}
 .rcard-stats b{color:var(--bl);font-weight:600}
 .rcard-right{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}
@@ -4511,7 +4512,7 @@ function rRanking(){
     hc+="<div class=\"rcard "+claseSerie+(esMio?" miFila":"")+(p.retirado?" retirado":"")+"\" tabindex=\"0\" role=\"button\" aria-label=\"Ver perfil de "+esc(p.nombre)+", puesto "+pos+", "+p.pts+" puntos\" onclick=\""+clickCmd+"\" onkeydown=\""+kbActivate(clickCmd)+"\">"
       +"<div class=\"rcard-pos "+pc+"\">"+pos+"</div>"
       +fotoCardH
-      +"<div class=\"rcard-main\"><div class=\"rcard-name\">"+banderaMini+esc(p.nombre)+"<span class=\"sb "+sbCls(p.serie)+"\" style=\"font-size:.58rem;padding:.08rem .35rem\">"+esc(serieCorto(p.serie))+"</span>"+ret+rachaMini+"</div>"
+      +"<div class=\"rcard-main\"><div class=\"rcard-name\">"+banderaMini+"<span class=\"rcard-nm\">"+esc(p.nombre)+"</span><span class=\"sb "+sbCls(p.serie)+"\" style=\"font-size:.58rem;padding:.08rem .35rem\">"+esc(serieCorto(p.serie))+"</span>"+ret+rachaMini+"</div>"
       +"<div class=\"rcard-stats\"><span><b>"+p.pj+"</b> PJ</span><span><b>"+p.pg+"</b> PG</span><span><b>"+p.pp+"</b> PP</span><span>"+trH+"</span></div></div>"
       +"<div class=\"rcard-right\"><div class=\"rcard-pts\">"+p.pts+"</div>"+(p.inter>0?"<div class=\"rcard-win\">incl. torneo +"+p.inter+"</div>":"")+"<div class=\"rcard-win\">"+wr+"% win</div>"+formaH+"</div>"
       +"</div>";
