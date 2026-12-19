@@ -1334,23 +1334,25 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 <style id="visual-ranking">
 /* Rediseno movil del ranking (segun maqueta): cabecera, tarjeta de sesion, titulo, podio, tarjetas y barra inferior. Solo estilos. */
 @media(max-width:768px){
+  :root{--hh:calc(66px + env(safe-area-inset-top))}
   body{background:#070d0a}
+  #avisoAporte{top:var(--hh)}
   #ranking{background:radial-gradient(ellipse 90% 45% at 50% 12%,rgba(76,170,40,.20),transparent 70%),#08110c}
   /* Cabecera */
-  header{height:66px;padding:0 .9rem;background:linear-gradient(90deg,#0a110e 0%,rgba(10,17,14,.96) 52%,rgba(10,17,14,.0) 100%),url(fondo-cabecera.jpg) right center/auto 100% no-repeat,#0a110e;border-bottom:1px solid rgba(91,191,42,.55);box-shadow:0 1px 14px rgba(91,191,42,.18)}
+  header{height:var(--hh);padding:env(safe-area-inset-top) .9rem 0;background:linear-gradient(90deg,#0a110e 0%,rgba(10,17,14,.96) 52%,rgba(10,17,14,.0) 100%),url(fondo-cabecera.jpg) right center/auto 100% no-repeat,#0a110e;border-bottom:1px solid rgba(91,191,42,.55);box-shadow:0 1px 14px rgba(91,191,42,.18)}
   .lw{gap:.8rem}
   .lc{width:48px;height:48px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
   .lt{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.02rem;letter-spacing:.2em;line-height:1.35;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
   .lt span{font-size:.92rem;letter-spacing:.17em}
-  #hero{padding-top:66px}
+  #hero{padding-top:var(--hh)}
   /* Tarjeta de inicio de sesion */
-  #avisoAporte:has(.lp-ico){position:static;animation:none;background:linear-gradient(135deg,rgba(60,58,18,.78),rgba(34,40,16,.78));border:1.5px solid rgba(155,150,40,.75);border-radius:18px;margin:calc(66px + 12px) 12px 0;padding:.85rem .9rem;gap:.7rem;flex-wrap:nowrap;align-items:center;color:#d9dccf;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35)}
-  #avisoAporte:has(.lp-ico) .lp-ico{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(180,175,60,.8);display:flex;align-items:center;justify-content:center;color:#cfc84a}
-  #avisoAporte:has(.lp-ico) .lp-ico svg{width:26px;height:26px}
-  #avisoAporte:has(.lp-ico) .lp-tx{flex:1;min-width:0;font-size:.74rem;line-height:1.3;color:#cfd3c4;padding-right:.7rem;border-right:1px solid rgba(180,175,60,.35)}
-  #avisoAporte:has(.lp-ico) .lp-tx b{display:block;font-size:.98rem;color:#fff;margin-bottom:.15rem}
-  #avisoAporte .lp-g{display:inline-flex;align-items:center;gap:.45rem;background:#fff;color:#1f1f1f;border-radius:99px;padding:.55rem .9rem;font-size:.85rem;font-weight:700;animation:none;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-  #avisoAporte .lp-g svg{width:18px;height:18px}
+  #avisoAporte:has(.lp-ico){position:static;animation:none;background:linear-gradient(135deg,rgba(60,58,18,.78),rgba(34,40,16,.78));border:1.5px solid rgba(155,150,40,.75);border-radius:18px;margin:calc(var(--hh) + 12px) 12px 0;padding:.75rem .8rem;gap:.6rem;flex-wrap:nowrap;align-items:center;color:#d9dccf;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35)}
+  #avisoAporte:has(.lp-ico) .lp-ico{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(180,175,60,.8);display:flex;align-items:center;justify-content:center;color:#cfc84a}
+  #avisoAporte:has(.lp-ico) .lp-ico svg{width:22px;height:22px}
+  #avisoAporte:has(.lp-ico) .lp-tx{flex:1;min-width:0;font-size:.7rem;line-height:1.3;color:#cfd3c4;padding-right:.55rem;border-right:1px solid rgba(180,175,60,.35)}
+  #avisoAporte:has(.lp-ico) .lp-tx b{display:block;font-size:.86rem;white-space:nowrap;color:#fff;margin-bottom:.15rem}
+  #avisoAporte .lp-g{display:inline-flex;align-items:center;gap:.45rem;background:#fff;color:#1f1f1f;border-radius:99px;padding:.5rem .75rem;font-size:.8rem;font-weight:700;animation:none;min-height:44px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  #avisoAporte .lp-g svg{width:16px;height:16px}
   body:has(#avisoAporte .lp-ico) #hero{padding-top:1rem}
   /* Titulo de la seccion: icono + linea a cada lado */
   #ranking .container{display:flex;flex-direction:column}
@@ -1426,8 +1428,8 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   .mnio svg{width:100%;height:100%}
   .mni:not(.active) .mnil{display:block}
   .mni{min-width:0;padding:.3rem 0}
-  .mnil{font-size:.5rem;letter-spacing:.02em;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mni.active .mnil{font-size:.52rem;color:#7ed321}
+  .mnil{font-size:.56rem;letter-spacing:.02em;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mni.active .mnil{font-size:.56rem;color:#7ed321}
   body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 }
 </style>
@@ -1691,16 +1693,16 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   <a class="mni" href="portal.html"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="mnil">Portal</span></a>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" integrity="sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 
 <!-- Cliente de Supabase: se carga e inicializa ANTES del script principal
      para que window.supabaseClient ya exista cuando init() corre y
      getTitulos()/contarTitulos() consultan la tabla "titulos". -->
 <script src="lib/supabase.min.js/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>');</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
