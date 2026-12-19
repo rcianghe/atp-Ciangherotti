@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#1d4ed8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. Reemplaza la copia
      que antes vivia inline en este mismo archivo. -->
@@ -273,6 +273,16 @@ tbody tr:last-child td{border-bottom:none;}
 @media(min-width:901px){
   #fixtureModalOverlay .modal{width:940px;max-width:96vw;}
 }
+</style>
+<style id="movil-ux">
+/* Mejoras moviles: botones tactiles >=44px, campos a 16px (el iPhone no amplia) */
+@media(max-width:900px){
+  .btn{min-height:44px}
+  .field input,.field select,.field textarea,input,select,textarea{font-size:16px!important}
+  .field input,.field select{min-height:44px}
+  .subtle-link{display:inline-block;padding:14px 0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -2225,7 +2235,7 @@ function paintBonosDisponibilidad(){
           <select id="bdSerie" onchange="onBonoSerieChange()">${serieIdsAdm().map(s=>`<option value="${s}" ${s===formSerie?'selected':''}>${serieTxtAdm(s)}</option>`).join('')}</select></div>
         <div class="field"><label>Jugador *</label>
           <select id="bdJugador">${jugadoresSerie(formSerie).map(j=>`<option value="${j.id}">${bdEsc(j.nombre)}${j.estado!=='Activo'?' ('+bdEsc(j.estado)+')':''}</option>`).join('')||'<option value="">(sin jugadores en esta serie)</option>'}</select></div>
-        <div class="field"><label>Puntos *</label><input id="bdPuntos" type="number" min="1" step="1" placeholder="Ej. 100"></div>
+        <div class="field"><label>Puntos *</label><input id="bdPuntos" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej. 100"></div>
         <div class="field"><label>Nota (opcional)</label><input id="bdNota" type="text" placeholder="Ej. Disponibilidad fecha 5"></div>
         <button class="btn btn-primary" id="bdBtn" onclick="registrarBonoDisponibilidad()">Registrar</button>
       </div>
@@ -2384,7 +2394,7 @@ function paintPanelDisponibilidad(){
       <div class="hint" style="margin-bottom:10px">${filas.length} bono(s) · <b>${pts}</b> pts en total</div>
       <div class="field" style="margin-bottom:8px"><select id="pdJug_${s}">${opts}</select></div>
       <div style="display:grid;grid-template-columns:90px 1fr;gap:8px;margin-bottom:8px">
-        <input id="pdPts_${s}" type="number" min="1" step="1" placeholder="Puntos" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#FBFAF6;width:100%">
+        <input id="pdPts_${s}" type="number" inputmode="numeric" min="1" step="1" placeholder="Puntos" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#FBFAF6;width:100%">
         <input id="pdNota_${s}" type="text" placeholder="Nota (opcional)" style="padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#FBFAF6;width:100%">
       </div>
       <button class="btn btn-primary btn-block btn-sm" id="pdBtn_${s}" onclick="agregarBonoDesdeResumen('${s}')">+ Agregar bono</button>
@@ -2541,9 +2551,9 @@ function paintConfigClub(){
     <td><input id="cfgCorto${i}" value="${bdEsc(s.corto)}" style="width:70px" maxlength="6"></td>
     <td><input id="cfgNombre${i}" value="${bdEsc(s.nombre)}" style="min-width:150px"></td>
     <td><input id="cfgColor${i}" type="color" value="${bdEsc(s.color)}"></td>
-    <td><input id="cfgFix${i}" type="number" min="0" value="${bdEsc(c.fixture[s.id]==null?'':c.fixture[s.id])}" style="width:70px"></td>
+    <td><input id="cfgFix${i}" type="number" inputmode="numeric" min="0" value="${bdEsc(c.fixture[s.id]==null?'':c.fixture[s.id])}" style="width:70px"></td>
     <td style="white-space:nowrap"><button class="btn" onclick="cfgMover(${i},-1)">↑</button> <button class="btn" onclick="cfgMover(${i},1)">↓</button> <button class="btn" onclick="cfgQuitar(${i})">✕</button></td></tr>`).join('');
-  const pts = PUNTOS_CAMPOS.map(([k,l])=>`<label style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0">${l}<input id="cfgP_${k}" type="number" value="${bdEsc(c.puntos[k])}" style="width:90px"></label>`).join('');
+  const pts = PUNTOS_CAMPOS.map(([k,l])=>`<label style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0">${l}<input id="cfgP_${k}" type="number" inputmode="numeric" value="${bdEsc(c.puntos[k])}" style="width:90px"></label>`).join('');
   body.innerHTML = `
     <div class="panel"><div class="panel-head"><h3>⚙️ Series y puntos del club</h3></div>
     <div class="panel-body" style="padding:14px 18px">
@@ -2710,9 +2720,9 @@ function paintNuevoClub(){
     <td><input id="ncSCorto${i}" value="${e(s.corto)}" style="width:64px" maxlength="6"></td>
     <td><input id="ncSNombre${i}" value="${e(s.nombre)}" style="min-width:140px"></td>
     <td><input id="ncSColor${i}" type="color" value="${e(s.color)}"></td>
-    <td><input id="ncSFix${i}" type="number" min="0" value="${e(s.fixture)}" style="width:64px"></td>
+    <td><input id="ncSFix${i}" type="number" inputmode="numeric" min="0" value="${e(s.fixture)}" style="width:64px"></td>
     <td style="white-space:nowrap"><button class="btn" onclick="ncMoverSerie(${i},-1)">↑</button> <button class="btn" onclick="ncMoverSerie(${i},1)">↓</button> <button class="btn" onclick="ncQuitarSerie(${i})">✕</button></td></tr>`).join('');
-  const pts = PUNTOS_CAMPOS.map(([k,l])=>`<label style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0">${l}<input id="ncP_${k}" type="number" value="${e(n.puntos[k])}" style="width:90px"></label>`).join('');
+  const pts = PUNTOS_CAMPOS.map(([k,l])=>`<label style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:4px 0">${l}<input id="ncP_${k}" type="number" inputmode="numeric" value="${e(n.puntos[k])}" style="width:90px"></label>`).join('');
   const creado = ultimoClubCreado ? `
     <div class="panel" style="border:2px solid #3d8a1a;margin-bottom:16px"><div class="panel-body" style="padding:14px 18px">
       <h3 style="margin:0 0 6px">✅ Club creado: ${e(ultimoClubCreado.nombre)}</h3>
