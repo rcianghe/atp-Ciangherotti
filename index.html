@@ -1336,7 +1336,7 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 @media(max-width:768px){
   :root{--hh:calc(66px + env(safe-area-inset-top))}
   body{background:#070d0a}
-  #avisoAporte{top:var(--hh)}
+  #avisoAporte{position:static;top:auto;margin-top:var(--hh);box-shadow:none}
   #avisoAporte:not(:has(.lp-ico)){font-size:.74rem;line-height:1.35;padding:.5rem .8rem;gap:.5rem}
   #ranking{background:radial-gradient(ellipse 90% 45% at 50% 12%,rgba(76,170,40,.20),transparent 70%),#08110c}
   /* Cabecera */
@@ -1355,7 +1355,7 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   #avisoAporte:has(.lp-ico) .lp-tx b{display:block;font-size:.86rem;white-space:nowrap;color:#fff;margin-bottom:.15rem}
   #avisoAporte .lp-g{display:inline-flex;align-items:center;gap:.45rem;background:#fff;color:#1f1f1f;border-radius:99px;padding:.5rem .75rem;font-size:.8rem;font-weight:700;animation:none;min-height:44px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
   #avisoAporte .lp-g svg{width:16px;height:16px}
-  body:has(#avisoAporte .lp-ico) #hero{padding-top:1rem}
+  body:has(#avisoAporte:not([hidden])) #hero{padding-top:1rem}
   /* Titulo de la seccion: icono + linea a cada lado */
   #ranking .container{display:flex;flex-direction:column}
   #ranking .sh{order:0;display:flex;align-items:center;justify-content:center;gap:.7rem;margin:0 0 1.4rem}
@@ -1695,16 +1695,16 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   <a class="mni" href="portal.html"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="mnil">Portal</span></a>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" integrity="sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 
 <!-- Cliente de Supabase: se carga e inicializa ANTES del script principal
      para que window.supabaseClient ya exista cuando init() corre y
      getTitulos()/contarTitulos() consultan la tabla "titulos". -->
 <script src="lib/supabase.min.js/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>');</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
