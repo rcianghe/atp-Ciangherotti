@@ -1332,6 +1332,106 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
+<style id="visual-ranking">
+/* Rediseno movil del ranking (segun maqueta): cabecera, tarjeta de sesion, titulo, podio, tarjetas y barra inferior. Solo estilos. */
+@media(max-width:768px){
+  body{background:#070d0a}
+  #ranking{background:radial-gradient(ellipse 90% 45% at 50% 12%,rgba(76,170,40,.20),transparent 70%),#08110c}
+  /* Cabecera */
+  header{height:66px;padding:0 .9rem;background:linear-gradient(90deg,#0a110e 0%,rgba(10,17,14,.96) 52%,rgba(10,17,14,.0) 100%),url(fondo-cabecera.jpg) right center/auto 100% no-repeat,#0a110e;border-bottom:1px solid rgba(91,191,42,.55);box-shadow:0 1px 14px rgba(91,191,42,.18)}
+  .lw{gap:.8rem}
+  .lc{width:48px;height:48px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+  .lt{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.02rem;letter-spacing:.2em;line-height:1.35;border-left:1px solid rgba(255,255,255,.22);padding-left:.8rem}
+  .lt span{font-size:.92rem;letter-spacing:.17em}
+  #hero{padding-top:66px}
+  /* Tarjeta de inicio de sesion */
+  #avisoAporte:has(.lp-ico){position:static;animation:none;background:linear-gradient(135deg,rgba(60,58,18,.78),rgba(34,40,16,.78));border:1.5px solid rgba(155,150,40,.75);border-radius:18px;margin:calc(66px + 12px) 12px 0;padding:.85rem .9rem;gap:.7rem;flex-wrap:nowrap;align-items:center;color:#d9dccf;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35)}
+  #avisoAporte:has(.lp-ico) .lp-ico{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(180,175,60,.8);display:flex;align-items:center;justify-content:center;color:#cfc84a}
+  #avisoAporte:has(.lp-ico) .lp-ico svg{width:26px;height:26px}
+  #avisoAporte:has(.lp-ico) .lp-tx{flex:1;min-width:0;font-size:.74rem;line-height:1.3;color:#cfd3c4;padding-right:.7rem;border-right:1px solid rgba(180,175,60,.35)}
+  #avisoAporte:has(.lp-ico) .lp-tx b{display:block;font-size:.98rem;color:#fff;margin-bottom:.15rem}
+  #avisoAporte .lp-g{display:inline-flex;align-items:center;gap:.45rem;background:#fff;color:#1f1f1f;border-radius:99px;padding:.55rem .9rem;font-size:.85rem;font-weight:700;animation:none;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  #avisoAporte .lp-g svg{width:18px;height:18px}
+  body:has(#avisoAporte .lp-ico) #hero{padding-top:1rem}
+  /* Titulo de la seccion: icono + linea a cada lado */
+  #ranking .container{display:flex;flex-direction:column}
+  #ranking .sh{order:0;display:flex;align-items:center;justify-content:center;gap:.7rem;margin:0 0 1.4rem}
+  #ranking .sh .se,#ranking .sh .sl{display:none}
+  #ranking .sh::before,#ranking .sh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#5BBF2A)}
+  #ranking .sh::after{background:linear-gradient(270deg,transparent,#5BBF2A)}
+  #ranking .st{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.05rem;letter-spacing:.26em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+  #ranking .st::before{content:"";width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0b429' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4h8v5a4 4 0 0 1-8 0V4z' fill='%23f0b42933'/%3E%3Cpath d='M8 6H4.5v1A3 3 0 0 0 8 10M16 6h3.5v1A3 3 0 0 1 16 10M12 13v4M9 20h6M10 17h4v3h-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+  #podio{order:1}
+  #ranking .tabs{order:2;margin-top:.4rem}
+  #rankCriterioGeneral{order:3}
+  #ranking .container>div[style*="text-align:center"]{order:5}
+  #ranking .gs,#ranking .rankerr{order:6}
+  #rcards{order:7}
+  #topMata{order:8}
+  #ranking{padding-top:2.2rem}
+  /* Podio con pedestales */
+  .podio{gap:.5rem;align-items:flex-end;margin-bottom:1.6rem}
+  .podio-item{position:relative;flex:1 1 0;padding:0 .2rem .8rem;isolation:isolate}
+  .podio-item::before{content:"";position:absolute;left:0;right:0;bottom:0;top:46%;z-index:-1;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(190,195,205,.30),rgba(40,44,50,.55) 40%,rgba(20,22,26,.8))}
+  .podio-item.p1::before{top:44%;background:linear-gradient(180deg,rgba(240,190,60,.50),rgba(120,88,12,.55) 40%,rgba(26,20,6,.85))}
+  .podio-item.p3::before{background:linear-gradient(180deg,rgba(205,140,90,.42),rgba(100,58,30,.55) 40%,rgba(24,16,10,.85))}
+  .podio-item.p1 .podio-avatar,.podio-item.p1 .podio-avatar-i{width:96px;height:96px;box-shadow:0 0 0 3px #111,0 0 0 6px #e8b923,0 0 26px rgba(240,190,50,.55),0 10px 24px rgba(0,0,0,.5)}
+  .podio-item.p2 .podio-avatar,.podio-item.p2 .podio-avatar-i,.podio-item.p3 .podio-avatar,.podio-item.p3 .podio-avatar-i{width:70px;height:70px}
+  .podio-item.p2 .podio-avatar,.podio-item.p2 .podio-avatar-i{box-shadow:0 0 0 3px #111,0 0 0 5px #cfd4dc,0 8px 18px rgba(0,0,0,.5)}
+  .podio-item.p3 .podio-avatar,.podio-item.p3 .podio-avatar-i{box-shadow:0 0 0 3px #111,0 0 0 5px #cd8a56,0 8px 18px rgba(0,0,0,.5)}
+  .podio-avatar-wrap::before{display:none}
+  .podio-item.p1{flex:1.3 1 0}
+  .podio-pts{white-space:nowrap}
+  .podio-medal{width:48px;height:48px;bottom:-18px;right:-14px}
+  .podio-item.p1 .podio-medal{width:62px;height:62px;bottom:-24px;right:-18px}
+  #ranking .tabs{flex-wrap:nowrap;gap:.35rem}
+  #ranking .tabs .tb{flex:1 1 0;padding:.55rem .2rem;letter-spacing:1px;text-align:center}
+  .podio-name{margin-top:1.5rem;font-size:.82rem;max-width:100%;color:#fff}
+  .podio-name>span:first-child{display:block;font-size:1.35rem;line-height:1.1;margin-bottom:.25rem}
+  .podio-item.p1 .podio-name{font-size:1rem;color:#fff}
+  .podio-pts{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:700;font-size:1.25rem;color:#7ed321;letter-spacing:.01em}
+  .podio-item.p1 .podio-pts{font-size:1.75rem;color:#8fe02e;text-shadow:0 0 14px rgba(120,220,40,.35)}
+  .podio-serie{display:none}
+  /* Tarjetas */
+  .rcards{gap:.7rem;max-width:none;width:100%;margin:0}
+  .rcard{gap:.5rem;padding:.65rem .65rem;border-radius:18px;border:1px solid rgba(255,255,255,.07);border-left-width:1px;background:linear-gradient(150deg,#1f2224,#15181a);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .rcard.serieA,.rcard.serieB,.rcard.serieC{border-left-color:rgba(255,255,255,.07)}
+  .rcard:first-child{border:1.5px solid #6fd12a;background:linear-gradient(150deg,#1c2a14,#141c10);box-shadow:0 0 0 1px rgba(111,209,42,.25),0 0 22px rgba(111,209,42,.30)}
+  .rcard.miFila:not(:first-child){border-color:rgba(111,209,42,.6)}
+  .rcard-pos{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#9aa3ad;background:center/contain no-repeat}
+  .rcard-pos.gold{color:#f0c040;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cellipse cx='17.8' cy='9.7' rx='5' ry='2.1' transform='rotate%28186 17.8 9.7%29' fill='%23f0c040'/%3E%3Cellipse cx='30.2' cy='9.7' rx='5' ry='2.1' transform='rotate%28-6 30.2 9.7%29' fill='%23f0c040'/%3E%3Cellipse cx='12.7' cy='12.9' rx='5' ry='2.1' transform='rotate%28165 12.7 12.9%29' fill='%23f0c040'/%3E%3Cellipse cx='35.3' cy='12.9' rx='5' ry='2.1' transform='rotate%2815 35.3 12.9%29' fill='%23f0c040'/%3E%3Cellipse cx='9.2' cy='17.8' rx='5' ry='2.1' transform='rotate%28144 9.2 17.8%29' fill='%23f0c040'/%3E%3Cellipse cx='38.8' cy='17.8' rx='5' ry='2.1' transform='rotate%2836 38.8 17.8%29' fill='%23f0c040'/%3E%3Cellipse cx='7.6' cy='23.6' rx='5' ry='2.1' transform='rotate%28123 7.6 23.6%29' fill='%23f0c040'/%3E%3Cellipse cx='40.4' cy='23.6' rx='5' ry='2.1' transform='rotate%2857 40.4 23.6%29' fill='%23f0c040'/%3E%3Cellipse cx='8.1' cy='29.5' rx='5' ry='2.1' transform='rotate%28102 8.1 29.5%29' fill='%23f0c040'/%3E%3Cellipse cx='39.9' cy='29.5' rx='5' ry='2.1' transform='rotate%2878 39.9 29.5%29' fill='%23f0c040'/%3E%3Cellipse cx='10.8' cy='34.9' rx='5' ry='2.1' transform='rotate%2881 10.8 34.9%29' fill='%23f0c040'/%3E%3Cellipse cx='37.2' cy='34.9' rx='5' ry='2.1' transform='rotate%2899 37.2 34.9%29' fill='%23f0c040'/%3E%3Cellipse cx='15.3' cy='39.0' rx='5' ry='2.1' transform='rotate%2860 15.3 39.0%29' fill='%23f0c040'/%3E%3Cellipse cx='32.7' cy='39.0' rx='5' ry='2.1' transform='rotate%28120 32.7 39.0%29' fill='%23f0c040'/%3E%3C/svg%3E")}
+  .rcard-pos.silver{color:#cfd4dc;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cellipse cx='17.8' cy='9.7' rx='5' ry='2.1' transform='rotate%28186 17.8 9.7%29' fill='%23cfd4dc'/%3E%3Cellipse cx='30.2' cy='9.7' rx='5' ry='2.1' transform='rotate%28-6 30.2 9.7%29' fill='%23cfd4dc'/%3E%3Cellipse cx='12.7' cy='12.9' rx='5' ry='2.1' transform='rotate%28165 12.7 12.9%29' fill='%23cfd4dc'/%3E%3Cellipse cx='35.3' cy='12.9' rx='5' ry='2.1' transform='rotate%2815 35.3 12.9%29' fill='%23cfd4dc'/%3E%3Cellipse cx='9.2' cy='17.8' rx='5' ry='2.1' transform='rotate%28144 9.2 17.8%29' fill='%23cfd4dc'/%3E%3Cellipse cx='38.8' cy='17.8' rx='5' ry='2.1' transform='rotate%2836 38.8 17.8%29' fill='%23cfd4dc'/%3E%3Cellipse cx='7.6' cy='23.6' rx='5' ry='2.1' transform='rotate%28123 7.6 23.6%29' fill='%23cfd4dc'/%3E%3Cellipse cx='40.4' cy='23.6' rx='5' ry='2.1' transform='rotate%2857 40.4 23.6%29' fill='%23cfd4dc'/%3E%3Cellipse cx='8.1' cy='29.5' rx='5' ry='2.1' transform='rotate%28102 8.1 29.5%29' fill='%23cfd4dc'/%3E%3Cellipse cx='39.9' cy='29.5' rx='5' ry='2.1' transform='rotate%2878 39.9 29.5%29' fill='%23cfd4dc'/%3E%3Cellipse cx='10.8' cy='34.9' rx='5' ry='2.1' transform='rotate%2881 10.8 34.9%29' fill='%23cfd4dc'/%3E%3Cellipse cx='37.2' cy='34.9' rx='5' ry='2.1' transform='rotate%2899 37.2 34.9%29' fill='%23cfd4dc'/%3E%3Cellipse cx='15.3' cy='39.0' rx='5' ry='2.1' transform='rotate%2860 15.3 39.0%29' fill='%23cfd4dc'/%3E%3Cellipse cx='32.7' cy='39.0' rx='5' ry='2.1' transform='rotate%28120 32.7 39.0%29' fill='%23cfd4dc'/%3E%3C/svg%3E")}
+  .rcard-pos.bronze{color:#d4925a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cellipse cx='17.8' cy='9.7' rx='5' ry='2.1' transform='rotate%28186 17.8 9.7%29' fill='%23d4925a'/%3E%3Cellipse cx='30.2' cy='9.7' rx='5' ry='2.1' transform='rotate%28-6 30.2 9.7%29' fill='%23d4925a'/%3E%3Cellipse cx='12.7' cy='12.9' rx='5' ry='2.1' transform='rotate%28165 12.7 12.9%29' fill='%23d4925a'/%3E%3Cellipse cx='35.3' cy='12.9' rx='5' ry='2.1' transform='rotate%2815 35.3 12.9%29' fill='%23d4925a'/%3E%3Cellipse cx='9.2' cy='17.8' rx='5' ry='2.1' transform='rotate%28144 9.2 17.8%29' fill='%23d4925a'/%3E%3Cellipse cx='38.8' cy='17.8' rx='5' ry='2.1' transform='rotate%2836 38.8 17.8%29' fill='%23d4925a'/%3E%3Cellipse cx='7.6' cy='23.6' rx='5' ry='2.1' transform='rotate%28123 7.6 23.6%29' fill='%23d4925a'/%3E%3Cellipse cx='40.4' cy='23.6' rx='5' ry='2.1' transform='rotate%2857 40.4 23.6%29' fill='%23d4925a'/%3E%3Cellipse cx='8.1' cy='29.5' rx='5' ry='2.1' transform='rotate%28102 8.1 29.5%29' fill='%23d4925a'/%3E%3Cellipse cx='39.9' cy='29.5' rx='5' ry='2.1' transform='rotate%2878 39.9 29.5%29' fill='%23d4925a'/%3E%3Cellipse cx='10.8' cy='34.9' rx='5' ry='2.1' transform='rotate%2881 10.8 34.9%29' fill='%23d4925a'/%3E%3Cellipse cx='37.2' cy='34.9' rx='5' ry='2.1' transform='rotate%2899 37.2 34.9%29' fill='%23d4925a'/%3E%3Cellipse cx='15.3' cy='39.0' rx='5' ry='2.1' transform='rotate%2860 15.3 39.0%29' fill='%23d4925a'/%3E%3Cellipse cx='32.7' cy='39.0' rx='5' ry='2.1' transform='rotate%28120 32.7 39.0%29' fill='%23d4925a'/%3E%3C/svg%3E")}
+  .rcard-avatar,.rcard-avatar-i{width:46px;height:46px;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+  .rcard-main{min-width:0}
+  .rcard-name{font-size:1rem;font-weight:700;gap:.35rem}
+  .rcard-name .sb{font-size:.62rem!important;padding:.1rem .4rem!important;border-radius:6px}
+  .rcard-stats{gap:0;margin-top:.3rem;font-size:.78rem;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+  .rcard-stats::before{content:"";width:15px;height:15px;margin-right:.4rem;flex:0 0 auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aeb6bf' stroke-width='1.6' stroke-linecap='round'%3E%3Cellipse cx='14.5' cy='9.5' rx='5.5' ry='6.5' transform='rotate(40 14.5 9.5)'/%3E%3Cpath d='M10.5 13.5L4 20'/%3E%3C/svg%3E") center/contain no-repeat}
+  .rcard-stats span{padding:0 .4rem;font-size:.78rem}
+  .rcard-stats span:first-of-type{padding-left:0}
+  .rcard-stats span+span{border-left:1px solid rgba(255,255,255,.18)}
+  .rcard-stats b{font-size:.9rem;font-weight:700;color:#fff}
+  .rcard-inter{display:inline-flex;align-items:center;gap:.3rem;margin-top:.4rem;padding:.16rem .6rem .16rem .4rem;border-radius:99px;border:1px solid rgba(240,180,41,.3);background:rgba(240,180,41,.07);font-size:.7rem;color:#e6dfc0;white-space:nowrap}
+  .rcard-inter::before{content:"🏆";font-size:.75rem}
+  .rcard-right{align-self:stretch;justify-content:center;gap:.15rem;padding-left:.5rem;border-left:1px solid rgba(255,255,255,.13);min-width:0}
+  .rcard-pts{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:700;font-size:1.5rem;line-height:1;color:#7ed321;white-space:nowrap}
+  .rcard-u{font-size:.8rem;font-weight:600}
+  .rcard-win{font-size:.8rem;color:#c3cad2}
+  .rcard-var .tn{display:none}
+  /* Barra inferior flotante */
+  .mn{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:.35rem .3rem;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(9,15,12,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 26px rgba(0,0,0,.55);grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.1rem}
+  .mni{min-height:50px;border-radius:14px;border:1px solid transparent;color:#aeb6bf;gap:3px}
+  .mni.active{background:rgba(91,191,42,.14);border-color:rgba(111,209,42,.75);color:#7ed321}
+  .mnio{display:flex;width:24px;height:24px}
+  .mnio svg{width:100%;height:100%}
+  .mni:not(.active) .mnil{display:block}
+  .mni{min-width:0;padding:.3rem 0}
+  .mnil{font-size:.5rem;letter-spacing:.02em;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mni.active .mnil{font-size:.52rem;color:#7ed321}
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 <div id="splash" class="splash">
@@ -1580,28 +1680,28 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 
 <div class="offpill" id="offPill" role="status" aria-live="polite">Sin conexión · mostrando la última versión</div>
 <nav class="mn">
-  <a class="mni active" href="#ranking"><span class="mnio">🏆</span><span class="mnil">Ranking</span></a>
-  <a class="mni" href="#afiches"><span class="mnio">📣</span><span class="mnil">Afiches</span></a>
-  <a class="mni" href="#resultados"><span class="mnio">✅</span><span class="mnil">Resultados</span></a>
-  <a class="mni" href="#perfil"><span class="mnio">👤</span><span class="mnil">Jugador</span></a>
-  <a class="mni" href="#estadisticas"><span class="mnio">⚔️</span><span class="mnil">H2H</span></a>
-  <a class="mni" href="#torneo-interno" id="mnInterno"><span class="mnio">🏆</span><span class="mnil">Interno</span></a>
-  <a class="mni" href="#torneo-abierto" id="mnAbierto"><span class="mnio">🥇</span><span class="mnil">Abierto</span></a>
-  <a class="mni" href="#galeria"><span class="mnio">📸</span><span class="mnil">Galeria</span></a>
-  <a class="mni" href="#tienda"><span class="mnio">🛒</span><span class="mnil">Tienda</span></a>
-  <a class="mni" href="portal.html"><span class="mnio">🏠</span><span class="mnil">Portal</span></a>
+  <a class="mni active" href="#ranking"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4.5v1A3 3 0 0 0 8 10M16 6h3.5v1A3 3 0 0 1 16 10M12 13v4M9 20h6M10 17h4v3h-4z"/></svg></span><span class="mnil">Ranking</span></a>
+  <a class="mni" href="#afiches"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l8 4V6L6 10H3z"/><path d="M18 9a4 4 0 0 1 0 6M7 14l1 5h2l-1-4.5"/></svg></span><span class="mnil">Afiches</span></a>
+  <a class="mni" href="#resultados"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><span class="mnil">Resultados</span></a>
+  <a class="mni" href="#perfil"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="mnil">Jugador</span></a>
+  <a class="mni" href="#estadisticas"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l9 9M4 4v4M4 4h4M20 4l-9 9M20 4v4M20 4h-4M7 17l-3 3M17 17l3 3M6 14l4 4M18 14l-4 4"/></svg></span><span class="mnil">H2H</span></a>
+  <a class="mni" href="#torneo-interno" id="mnInterno"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4.5v1A3 3 0 0 0 8 10M16 6h3.5v1A3 3 0 0 1 16 10M12 13v4M9 20h6M10 17h4v3h-4z"/></svg></span><span class="mnil">Interno</span></a>
+  <a class="mni" href="#torneo-abierto" id="mnAbierto"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="5"/><path d="M8.5 3L12 9l3.5-6M12 12.5v5"/></svg></span><span class="mnil">Abierto</span></a>
+  <a class="mni" href="#galeria"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></span><span class="mnil">Galeria</span></a>
+  <a class="mni" href="#tienda"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l2 12h10l2-8H7"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg></span><span class="mnil">Tienda</span></a>
+  <a class="mni" href="portal.html"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="mnil">Portal</span></a>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" integrity="sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 
 <!-- Cliente de Supabase: se carga e inicializa ANTES del script principal
      para que window.supabaseClient ya exista cuando init() corre y
      getTitulos()/contarTitulos() consultan la tabla "titulos". -->
 <script src="lib/supabase.min.js/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>');</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
@@ -2033,8 +2133,9 @@ function refrescarAvisoAporte(){
   if(!esClubQuilicura()||!accesoResuelto){el.hidden=true;el.innerHTML='';return;}
   var html='';
   if(!usuarioActual){
-    html='<span><b>¿Eres jugador del club?</b> Inicia sesión con tu cuenta de Google y vincula tu perfil.</span>'
-      +'<button type="button" class="aporte-btn" onclick="loginConGoogle()">Iniciar sesión</button>';
+    html='<span class="lp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>'
+      +'<span class="lp-tx"><b>¿Eres jugador del club?</b> Inicia sesión con tu cuenta de Google y vincula tu perfil.</span>'
+      +'<button type="button" class="aporte-btn lp-g" onclick="loginConGoogle()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Iniciar sesión</button>';
   }else if(!jugadorVinculado){
     if(esAdminSesion){el.hidden=true;el.innerHTML='';return;}
     html='<span><b>Vincula tu cuenta de Google con tu perfil de jugador</b> para activar tus desafíos, notificaciones y tu ficha.</span>'
@@ -4531,8 +4632,8 @@ function rRanking(){
       +"<div class=\"rcard-pos "+pc+"\">"+pos+"</div>"
       +fotoCardH
       +"<div class=\"rcard-main\"><div class=\"rcard-name\">"+banderaMini+"<span class=\"rcard-nm\">"+esc(p.nombre)+"</span><span class=\"sb "+sbCls(p.serie)+"\" style=\"font-size:.58rem;padding:.08rem .35rem\">"+esc(serieCorto(p.serie))+"</span>"+ret+rachaMini+"</div>"
-      +"<div class=\"rcard-stats\"><span><b>"+p.pj+"</b> PJ</span><span><b>"+p.pg+"</b> PG</span><span><b>"+p.pp+"</b> PP</span></div></div>"
-      +"<div class=\"rcard-right\"><div class=\"rcard-pts\">"+p.pts+"</div><div class=\"rcard-var\">"+trH+"</div>"+(p.inter>0?"<div class=\"rcard-win\">incl. torneo +"+p.inter+"</div>":"")+"<div class=\"rcard-win\">"+wr+"% win</div>"+formaH+"</div>"
+      +"<div class=\"rcard-stats\"><span><b>"+p.pj+"</b> PJ</span><span><b>"+p.pg+"</b> PG</span><span><b>"+p.pp+"</b> PP</span></div>"+(p.inter>0?"<div class=\"rcard-inter\">incl. torneo +"+p.inter+"</div>":"")+"</div>"
+      +"<div class=\"rcard-right\"><div class=\"rcard-pts\">"+p.pts+"<span class=\"rcard-u\"> pts</span></div><div class=\"rcard-var\">"+trH+"</div><div class=\"rcard-win\">"+wr+"% win</div>"+formaH+"</div>"
       +"</div>";
   }
   body.innerHTML=h;
