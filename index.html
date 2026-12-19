@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://platform.twitter.com https://telegram.org https://www.instagram.com https://www.tiktok.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://hjqzpxsqdbjcidmlvgkv.supabase.co wss://hjqzpxsqdbjcidmlvgkv.supabase.co https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://api.telegram.org; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎾</text></svg>">
 <title>Club de Tenis Estadio Quilicura 2026</title>
 <meta name="description" content="Ranking en vivo de la Escalerilla por Series 2026 del Club de Tenis Estadio Quilicura. Jugadores, resultados, partidos pendientes y estadisticas.">
@@ -1313,6 +1313,24 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   }catch(e){}
 })();
 </script>
+<style id="movil-ux">
+/* Mejoras moviles: botones tactiles >=44px, campos a 16px (el iPhone no amplia), barra inferior con zona segura */
+@media(max-width:768px){
+  .tb,.tint-rondanav-btn,.bsearch,.bac,.bcm{min-height:44px}
+  .bcm{min-width:44px}
+  .tb{padding:.55rem 1.1rem}
+  .bac{padding:.6rem 1rem}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+  .mn{padding-bottom:calc(.38rem + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .mni{min-height:44px}
+  .mni:not(.active) .mnil{display:none}
+  .mni.active .mnil{font-size:.6rem}
+  .rcard-var{line-height:1}.rcard-right .tu,.rcard-right .td,.rcard-right .tn{font-size:.78rem;font-weight:700}
+  .rcard-right .tn{color:var(--gl)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div id="splash" class="splash">
@@ -1573,16 +1591,16 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   <a class="mni" href="portal.html"><span class="mnio">🏠</span><span class="mnil">Portal</span></a>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" integrity="sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 
 <!-- Cliente de Supabase: se carga e inicializa ANTES del script principal
      para que window.supabaseClient ya exista cuando init() corre y
      getTitulos()/contarTitulos() consultan la tabla "titulos". -->
 <script src="lib/supabase.min.js/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>');</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
@@ -4512,8 +4530,8 @@ function rRanking(){
       +"<div class=\"rcard-pos "+pc+"\">"+pos+"</div>"
       +fotoCardH
       +"<div class=\"rcard-main\"><div class=\"rcard-name\">"+banderaMini+"<span class=\"rcard-nm\">"+esc(p.nombre)+"</span><span class=\"sb "+sbCls(p.serie)+"\" style=\"font-size:.58rem;padding:.08rem .35rem\">"+esc(serieCorto(p.serie))+"</span>"+ret+rachaMini+"</div>"
-      +"<div class=\"rcard-stats\"><span><b>"+p.pj+"</b> PJ</span><span><b>"+p.pg+"</b> PG</span><span><b>"+p.pp+"</b> PP</span><span>"+trH+"</span></div></div>"
-      +"<div class=\"rcard-right\"><div class=\"rcard-pts\">"+p.pts+"</div>"+(p.inter>0?"<div class=\"rcard-win\">incl. torneo +"+p.inter+"</div>":"")+"<div class=\"rcard-win\">"+wr+"% win</div>"+formaH+"</div>"
+      +"<div class=\"rcard-stats\"><span><b>"+p.pj+"</b> PJ</span><span><b>"+p.pg+"</b> PG</span><span><b>"+p.pp+"</b> PP</span></div></div>"
+      +"<div class=\"rcard-right\"><div class=\"rcard-pts\">"+p.pts+"</div><div class=\"rcard-var\">"+trH+"</div>"+(p.inter>0?"<div class=\"rcard-win\">incl. torneo +"+p.inter+"</div>":"")+"<div class=\"rcard-win\">"+wr+"% win</div>"+formaH+"</div>"
       +"</div>";
   }
   body.innerHTML=h;
