@@ -1595,19 +1595,11 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
 </style>
 <style id="visual-ranking-6">
 /* Ranking: apariencia identica a la imagen de referencia definitiva. SOLO estilos (movil). No altera funciones, ids, eventos ni datos. */
+/* Sin pelota sobre la i del titulo */
+.ti::before,.ti::after{display:none!important}
 @media(max-width:768px){
-  :root{--hh:calc(50px + env(safe-area-inset-top))}
   body{background:#030d06}
   /* ===== Cabecera ===== */
-  header{height:var(--hh);padding:env(safe-area-inset-top) 12px 0;background:url(fondo-cabecera-2.png) 63% 100%/auto 50px no-repeat,linear-gradient(180deg,#010806,#04170b);border-bottom:2px solid #6fd422;box-shadow:0 2px 12px rgba(111,212,34,.6),0 6px 22px rgba(111,212,34,.22);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .lw{gap:11px}
-  .lc{width:44px;height:44px;box-shadow:0 0 0 2px #eef2ee,0 0 8px rgba(0,0,0,.6)}
-  .lt{font-size:15px;font-weight:700;letter-spacing:.05em;line-height:1.18;color:#fff;border-left:1px solid rgba(255,255,255,.28);padding-left:11px}
-  .lt span{font-size:12.5px;font-weight:700;letter-spacing:.09em;color:#86e22d}
-  .authbox{margin-left:6px}
-  body:has(#avisoAporte .lp-ico) header .authbtn,header .authbtn{display:flex;min-height:26px;padding:0 11px 0 7px;gap:5px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2px;text-transform:uppercase;color:#0c1410;background:#fff;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-  /* La tarjeta "¿Eres jugador del club?" no existe en la referencia: se oculta solo visualmente (sigue en el DOM y funcional) */
-  #avisoAporte:has(.lp-ico){display:none}
   /* ===== Fondo ===== */
   #ranking{padding:2px 0 64px;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 28%,transparent 72%,rgba(0,0,0,.6)),radial-gradient(ellipse 85% 20% at 50% 22%,rgba(120,245,45,.34),transparent 72%),radial-gradient(ellipse 75% 22% at 50% 4%,rgba(80,200,40,.30),transparent 70%),linear-gradient(180deg,#0a2f12 0%,#07200d 20%,#05150a 40%,#030d06 70%)}
   #ranking::before{height:430px;opacity:.30;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 60%,transparent 100%)}
@@ -1967,16 +1959,16 @@ html.club-otro:not(.club-listo) #serieTabsDyn{display:none!important}
   <a class="mni" href="portal.html"><span class="mnio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="mnil">Portal</span></a>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" integrity="sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 
 <!-- Cliente de Supabase: se carga e inicializa ANTES del script principal
      para que window.supabaseClient ya exista cuando init() corre y
      getTitulos()/contarTitulos() consultan la tabla "titulos". -->
 <script src="lib/supabase.min.js/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"><\/script>');</script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
 <!-- MatchResultCard: componente unico de tarjeta de resultado (Multi-Club).
      Fuente unica de verdad -- ver match-result-card.js. -->
 <script src="match-result-card.js?v=20261023"></script>
